@@ -161,6 +161,34 @@ a{color:inherit}
 .ch-link .k{font:italic 500 13px/1 var(--latin);letter-spacing:.02em;text-transform:none;color:var(--muted)}
 @media (max-width:520px){.ch-lrow{grid-template-columns:1fr}}
 .ch-fmsg{margin:0;font-size:14px;color:var(--accent-hi)}
+/* chapter shapes */
+.ch-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 26px;margin:0 0 28px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:16px;color:var(--muted)}
+.ch-sum b{font:500 21px/1 var(--latin);color:var(--text);margin-right:2px}
+.ch-chips{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.ch-chip{all:unset;cursor:pointer;padding:6px 13px;border:1px solid var(--line);border-radius:999px;font-size:14px;line-height:1;color:var(--muted);transition:color .2s,border-color .2s,background-color .2s}
+.ch-chip:hover{color:var(--text)}
+.ch-chip[aria-pressed="true"]{color:var(--text);border-color:rgba(201,101,92,.7);background:rgba(201,101,92,.1)}
+.ch-chip:focus-visible{outline:1px solid var(--accent-hi);outline-offset:3px}
+.ch-gh{margin:34px 0 2px}.ch-gh:first-child{margin-top:0}
+.ch-gh h3{margin:0;font:italic 500 22px/1 var(--latin);letter-spacing:.02em;color:var(--accent-hi)}
+.ch-leaf h4{margin:0;font:500 24px/1.25 var(--kr);letter-spacing:.01em;color:var(--text)}
+.ch-gh+.ch-leaf{padding-top:14px}
+.ch-meta{margin:7px 0 0;font-size:15px;line-height:1.4;color:var(--muted)}
+.ch-leaf .ch-body{margin-top:12px}
+.ch-compact{padding:16px 0 14px}.ch-compact h3{font-size:21px}.ch-compact .ch-body{font-size:16px;margin-top:8px}.ch-compact .am-row{margin-top:8px}
+.ch-t-nocturne .ch-leaf h3{font:italic 500 25px/1.2 var(--latin);letter-spacing:.01em}
+.ch-t-nocturne .ch-meta{font-size:17px;color:var(--text)}
+.ch-t-nocturne .ch-body{line-height:1.9}
+.ch-form{color-scheme:dark}
+.ch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
+.ch-f{display:grid;gap:7px;min-width:0;align-content:start}.ch-f.wide{grid-column:1/-1}
+.ch-f>span,.ch-cap{font:italic 500 15px/1 var(--latin);letter-spacing:.02em;color:var(--muted)}
+.ch-f small{font-size:13px;color:var(--muted)}
+.ch-form .ch-f input,.ch-form .ch-f select{font:400 17px/1.4 var(--kr)}
+.ch-form select{display:block;box-sizing:border-box;width:100%;padding:12px 14px;background:#1f1e1c;border:1px solid var(--line);border-radius:2px;color:var(--text)}
+.ch-form select:focus{outline:none;border-color:var(--accent-hi)}
+.ch-form textarea.short{min-height:96px}.ch-form textarea.tall{min-height:300px;line-height:1.9}
+@media (max-width:620px){.ch-grid{grid-template-columns:1fr}.ch-f.gap{display:none}}
 .ch-st{min-height:1.4em;margin:14px 0 0;font-size:14px;color:var(--muted)}
 
 /* the almanac: this year, day by day; today marked, the days behind us gone a little quiet */
@@ -292,7 +320,7 @@ a{color:inherit}
 }
 @media (max-width:520px){.card dl{grid-template-columns:1fr}.card dt{line-height:1.6;margin-top:10px}.card dd{line-height:2}}
 </style>
-</head>
+<style>/* on a computer screen the site reads best a size down, like browser zoom at 90% */@media (min-width:900px){html{zoom:.9}}</style></head>
 <body>
 <div class="grain" id="grain" aria-hidden="true"></div>
 <div class="tool" aria-hidden="true"></div>
@@ -325,7 +353,6 @@ a{color:inherit}
   <p class="al-facts" id="alFacts"></p>
   <div id="alYearView">
     <div class="al-year" id="alYearGrid"></div>
-    <p class="al-note">Choose a month to open it and write what lies ahead, or a day to open it in the Book of Hours.</p>
   </div>
   <section id="alMonthView" hidden aria-labelledby="amTitle">
     <div class="am-head"><button type="button" class="am-nav" id="amPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="amTitle" tabindex="-1"></h3><button type="button" class="am-nav" id="amNext" aria-label="Next month"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><a class="am-year" href="#almanac">The whole year</a></div>
@@ -340,6 +367,7 @@ a{color:inherit}
     <span class="num" id="plateNum"></span>
     <h2 id="plateTitle" tabindex="-1"></h2>
     <div class="rule" aria-hidden="true"><i></i></div>
+    <div class="ch-sum" id="chSum" hidden></div>
     <p class="ch-empty" id="chEmpty">A blank page for now. Add the first leaf below.</p>
     <ol class="ch-list" id="chList" aria-label="Leaves in this chapter"></ol>
     <div class="ch-new" id="chNew"></div>
@@ -352,7 +380,6 @@ a{color:inherit}
   <article class="card" aria-labelledby="aboutTitle">
     <header class="iv-head">
       <h2 id="aboutTitle" tabindex="-1">Welcome</h2>
-      <p class="iv-sub">JSH의 서재, Ex Libris에 오신 것을 환영해요</p>
       <div class="iv-orn" aria-hidden="true"><i></i></div>
     </header>
     <h3 class="iv-h">이 서재를 쓰는 법</h3>
@@ -360,11 +387,10 @@ a{color:inherit}
       <li><b>목차</b><span>표지에 모든 장이 있어요. 쪽 번호가 붙은 장에는 이미 내용이 있고, 줄표(—)는 아직 비어 있는 장이에요.</span></li>
       <li><b>Almanac</b><span>올해를 한눈에 보는 달력이에요. 달 이름을 누르면 그 달이 열려 날마다 할 일을 적을 수 있고, 날짜를 누르면 그날의 Book of Hours가 열려요.</span></li>
       <li><b>Book of Hours</b><span>매일 쓰는 플래너예요. 서가의 한 권은 내가 정한 기간이에요. New Volume으로 새 권을 만들고, For today로 오늘을 바로 펼쳐요. 화살표나 방향키로 넘겨요.</span></li>
-      <li><b>장 안에 쓰기</b><span>Curricular, Reading Log 같은 장을 누르면 그 장이 열려요. Add a leaf로 제목과 글을 적어 넣고, Edit로 고치고, Remove로 지울 수 있어요. Curricular, Extracurricular, Reading Log에는 Add link로 구글 드라이브 같은 곳의 링크도 붙일 수 있어요.</span></li>
+      <li><b>장 안에 쓰기</b><span>장마다 이름에 맞는 기록장이 있어요. Curricular은 과목별 기록, Extracurricular은 동아리·대회·프로그램, Reading Log는 읽는 책, Exercise Log는 운동, Nocturne은 밤에 쓰는 일기예요. Edit로 고치고 Remove로 지워요.</span></li>
       <li><b>저장</b><span>Claude 안에서 쓴 내용은 계정에 저장돼 다른 기기에서도 이어져요. 그 밖의 곳에서는 쓴 브라우저에만 남아요.</span></li>
       <li><b>목차 고치기</b><span>주인은 표지의 Index를 눌러 장 이름을 바꾸고, 순서를 옮기고, 새 장을 더할 수 있어요.</span></li>
     </ol>
-    <p class="iv-sign">2026년 12월 11일, 서재 문을 열었어요</p>
   </article>
   <a class="back" href="#">Back to the contents</a>
 </main>
@@ -546,27 +572,60 @@ function chLinkView(links){const box=document.createElement('div');box.className
   box.append(ul);return box}
 const chDate=t=>{const d=new Date(t);return `${d.getDate()} ${MN[d.getMonth()]} ${d.getFullYear()}`};
 const chB=(label,cls,fn,aria)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;if(aria)b.setAttribute('aria-label',aria);b.addEventListener('click',fn);return b};
-function chForm(e){const name=chName,f=document.createElement('form');f.className='ch-form';
-  const t=document.createElement('input');t.maxLength=80;t.placeholder='Title';t.value=e?e.title:'';t.setAttribute('aria-label','Title of this leaf');
-  const b=document.createElement('textarea');b.placeholder='Write here';b.value=e?e.body:'';b.setAttribute('aria-label','Text of this leaf');
-  const row=document.createElement('div');row.className='am-row';const keep=document.createElement('button');keep.type='submit';keep.className='ch-keep';keep.textContent=e?'Keep the changes':'Keep this leaf';
-  const orig=e&&e.files?e.files.map(x=>x.id):[],att=e&&e.files?e.files.slice():[],added=[];let busy=0;
+/* each chapter is shaped to what it keeps: subjects, activities, books, sessions, nights */
+const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const isoOf=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`,todayISO=()=>isoOf(new Date());
+const ymd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const fDay=s=>{if(!s)return'';const d=ymd(s);return `${d.getDate()} ${MS[d.getMonth()]} ${d.getFullYear()}`};
+const fMon=s=>{if(!s)return'';const d=ymd(s);return `${MS[d.getMonth()]} ${d.getFullYear()}`};
+const fNight=s=>{const d=ymd(s);return `${WDL[d.getDay()]}, ${d.getDate()} ${MN[d.getMonth()]} ${d.getFullYear()}`};
+const dateOf=e=>e.date||isoOf(new Date(e.d));
+const desc=k=>(a,b)=>String(b[k]||'').localeCompare(String(a[k]||''))||(b.d-a.d);
+const PLURAL={Club:'Clubs',Competition:'Competitions',Program:'Programs',Volunteering:'Volunteering',Award:'Awards',Other:'Other'};
+const CH_GENERIC={add:'Add a leaf',keep:'Keep this leaf',empty:'A blank page for now. Add the first leaf below.',links:false,
+  fields:[{k:'title',label:'Title',t:'text',wide:1},{k:'body',label:'Text',t:'area',ph:'Write here'}]};
+const CH_TYPES={
+  curricular:{add:'Add a record',keep:'Keep this record',empty:'Nothing kept yet. Add notes, assessments and assignments, subject by subject.',links:true,
+    fields:[{k:'subject',label:'Subject',t:'list',ph:'e.g. 수학 II'},{k:'kind',label:'Kind',t:'choice',opts:['Notes','Assessment','Assignment','Project']},
+      {k:'title',label:'Title',t:'text',ph:'e.g. 3단원 미분'},{k:'date',label:'Date',t:'date',def:todayISO},{k:'body',label:'Notes',t:'area'}]},
+  extracurricular:{add:'Add an activity',keep:'Keep this activity',empty:'Nothing kept yet. Add clubs, competitions and programs as they come.',links:true,
+    fields:[{k:'kind',label:'Kind',t:'choice',opts:['Club','Competition','Program','Volunteering','Award','Other']},{k:'title',label:'Name',t:'text',ph:'e.g. 유리프, 소디포'},
+      {k:'role',label:'Role',t:'text',ph:'e.g. Member, Lead'},{k:'blank',t:'gap'},{k:'from',label:'From',t:'month',def:()=>todayISO().slice(0,7)},{k:'to',label:'To',t:'month',hint:'Leave empty while it goes on.'},
+      {k:'body',label:'What I did',t:'area'}]},
+  readinglog:{add:'Add a book',keep:'Keep this book',empty:'No books on the shelf yet.',links:true,
+    fields:[{k:'title',label:'Title',t:'text'},{k:'author',label:'Author',t:'text'},{k:'status',label:'Status',t:'choice',opts:['Reading','Finished','To read']},{k:'blank',t:'gap'},
+      {k:'from',label:'Started',t:'date'},{k:'to',label:'Finished',t:'date'},{k:'body',label:'Notes and passages',t:'area'}]},
+  exerciselog:{add:'Log a session',keep:'Keep this session',empty:'No sessions logged yet.',links:false,
+    fields:[{k:'date',label:'Date',t:'date',def:todayISO},{k:'activity',label:'Activity',t:'list',ph:'e.g. Run, Swim, Gym'},
+      {k:'min',label:'Minutes',t:'num'},{k:'km',label:'Distance (km)',t:'num',step:'0.1'},{k:'body',label:'Notes',t:'area',short:1}]},
+  nocturne:{add:'Write tonight',keep:'Keep this night',empty:'No nights written yet.',links:false,
+    fields:[{k:'date',label:'Night of',t:'date',def:todayISO},{k:'title',label:'Title (optional)',t:'text'},{k:'body',label:'Tonight',t:'area',tall:1}]}};
+const chType=n=>{const k=n.toLowerCase().replace(/[^a-z]/g,'');return CH_TYPES[k]?k:''};
+let chFilter='';
+function chField(fd,val,list){const w=document.createElement(fd.t==='gap'?'div':'label');w.className='ch-f'+(fd.wide||fd.t==='area'?' wide':'')+(fd.t==='gap'?' gap':'');if(fd.t==='gap')return[w,null];
+  const s=document.createElement('span');s.textContent=fd.label;let i;
+  if(fd.t==='area'){i=document.createElement('textarea');if(fd.short)i.classList.add('short');if(fd.tall)i.classList.add('tall')}
+  else if(fd.t==='choice'){i=document.createElement('select');fd.opts.forEach(o=>{const op=document.createElement('option');op.value=op.textContent=o;i.append(op)})}
+  else{i=document.createElement('input');i.type={date:'date',month:'month',num:'number'}[fd.t]||'text';
+    if(fd.t==='num'){i.min='0';i.step=fd.step||'1';i.inputMode='decimal'}
+    if(fd.t==='text'||fd.t==='list')i.maxLength=80;
+    if(fd.t==='list'){const dl=document.createElement('datalist');dl.id='dl-'+fd.k;[...new Set(list.map(x=>x[fd.k]).filter(Boolean))].forEach(v=>{const o=document.createElement('option');o.value=v;dl.append(o)});w.append(dl);i.setAttribute('list',dl.id);i.autocomplete='off'}}
+  i.name=fd.k;if(fd.ph)i.placeholder=fd.ph;
+  i.value=val!=null&&val!==''?val:(fd.def?fd.def():(fd.t==='choice'?fd.opts[0]:''));
+  w.prepend(s);w.append(i);if(fd.hint){const h=document.createElement('small');h.textContent=fd.hint;w.append(h)}return[w,i]}
+function chForm(e){const name=chName,tk=chType(name),T=CH_TYPES[tk]||CH_GENERIC,f=document.createElement('form');f.className='ch-form ch-form-'+(tk||'plain');
+  const list=chData[name]||[],grid=document.createElement('div');grid.className='ch-grid';const ins={};
+  T.fields.forEach(fd=>{const[w,i]=chField(fd,e?e[fd.k]:null,list);if(i)ins[fd.k]=i;grid.append(w)});f.append(grid);
+  const row=document.createElement('div');row.className='am-row';const keep=document.createElement('button');keep.type='submit';keep.className='ch-keep';keep.textContent=e?'Keep the changes':T.keep;
+  const orig=e&&e.files?e.files.map(x=>x.id):[],att=e&&e.files?e.files.slice():[],added=[];
   const leave=()=>{chDrop(added);chEditing=null;renderCh(e?e.id:'add')};
-  row.append(keep,chB('Cancel','am-btn',leave));f.append(t,b);
-  if(att.length){const fb=document.createElement('div');fb.className='ch-files';const ul=document.createElement('ul');ul.className='ch-flist';const msg=document.createElement('p');msg.className='ch-fmsg';msg.setAttribute('role','alert');
-    const draw=(up=[])=>{ul.replaceChildren();att.forEach(x=>{const li=document.createElement('li');li.innerHTML='<span class="f"></span><span class="z"></span>';li.querySelector('.f').textContent=x.name;li.querySelector('.z').textContent=chSize(x.size);
-        li.append(chB('Remove','am-btn',()=>{att.splice(att.indexOf(x),1);draw()},'Remove '+x.name));ul.append(li)});
-      up.forEach(n=>{const li=document.createElement('li');li.className='up';li.textContent='Attaching '+n+'…';ul.append(li)})};
-    const inp=document.createElement('input');inp.type='file';inp.multiple=true;inp.hidden=true;
-    const pick=chB('','ch-attach',()=>inp.click());pick.innerHTML='<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 4.5 5.2 9.8a1.6 1.6 0 0 0 2.3 2.3l5.6-5.6a3 3 0 0 0-4.3-4.3L3.2 7.8a4.4 4.4 0 0 0 6.2 6.2l4.1-4.1"/></svg>Attach a file';
-    pick.hidden=true;
-    inp.addEventListener('change',async()=>{const fs=[...inp.files];inp.value='';if(!fs.length||!chAssets)return;msg.textContent='';busy++;keep.disabled=true;let up=fs.map(x=>x.name);draw(up);
-      for(const x of fs){try{const r=await chAssets.upload(x);added.push(r.id);att.push({id:r.id,name:x.name,type:r.contentType||x.type||'',size:r.sizeBytes||x.size})}
-        catch(err){msg.textContent=x.name+': '+(err&&err.message?err.message:'could not be attached.')}up=up.slice(1);draw(up)}
-      busy--;keep.disabled=busy>0});
-    draw();fb.append(ul,pick,inp,msg);f.append(fb)}
+  row.append(keep,chB('Cancel','am-btn',leave));
+  if(att.length){const fb=document.createElement('div');fb.className='ch-files';const ul=document.createElement('ul');ul.className='ch-flist';
+    const draw=()=>{ul.replaceChildren();att.forEach(x=>{const li=document.createElement('li');li.innerHTML='<span class="f"></span><span class="z"></span>';li.querySelector('.f').textContent=x.name;li.querySelector('.z').textContent=chSize(x.size);
+      li.append(chB('Remove','am-btn',()=>{att.splice(att.indexOf(x),1);draw()},'Remove '+x.name));ul.append(li)})};draw();fb.append(ul);f.append(fb)}
   const lk=e&&e.links?e.links.map(x=>({...x})):[];let addLink=()=>true;
-  if(canAttach(name)){const lb=document.createElement('div');lb.className='ch-files';const ul=document.createElement('ul');ul.className='ch-flist';const msg=document.createElement('p');msg.className='ch-fmsg';msg.setAttribute('role','alert');
+  if(T.links||lk.length){const lb=document.createElement('div');lb.className='ch-files';const cap=document.createElement('span');cap.className='ch-cap';cap.textContent='Links';
+    const ul=document.createElement('ul');ul.className='ch-flist';const msg=document.createElement('p');msg.className='ch-fmsg';msg.setAttribute('role','alert');
     const draw=()=>{ul.replaceChildren();lk.forEach(x=>{const li=document.createElement('li');li.innerHTML='<span class="f"></span><span class="z"></span>';li.querySelector('.f').textContent=x.label||x.url;li.querySelector('.z').textContent=chHost(x.url);
       li.append(chB('Remove','am-btn',()=>{lk.splice(lk.indexOf(x),1);draw()},'Remove link '+(x.label||x.url)));ul.append(li)})};
     const row2=document.createElement('div');row2.className='ch-lrow';const u=document.createElement('input');u.type='url';u.placeholder='Paste a link (https://…)';u.setAttribute('aria-label','Link to attach');
@@ -575,32 +634,68 @@ function chForm(e){const name=chName,f=document.createElement('form');f.classNam
       try{const U=new URL(v);if(!/^https?:$/.test(U.protocol)||!U.hostname.includes('.'))throw 0;lk.push({url:U.href,label:nm.value.trim()});u.value='';nm.value='';msg.textContent='';draw();return true}
       catch(_){msg.textContent='That does not look like a web link.';u.focus();return false}};
     [u,nm].forEach(x=>x.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();if(addLink())u.focus()}}));
-    row2.append(u,nm,chB('Add link','am-btn',()=>{if(addLink())u.focus()}));draw();lb.append(ul,row2,msg);f.append(lb)}
+    row2.append(u,nm,chB('Add link','am-btn',()=>{if(addLink())u.focus()}));draw();lb.append(cap,ul,row2,msg);f.append(lb)}
   f.append(row);
-  f.addEventListener('submit',ev=>{ev.preventDefault();if(busy||!addLink())return;const title=t.value.trim(),body=b.value.replace(/\s+$/,'');
-    if(!title&&!body&&!att.length&&!lk.length){leave();return}
+  f.addEventListener('submit',ev=>{ev.preventDefault();if(!addLink())return;const v={};
+    T.fields.forEach(fd=>{if(!ins[fd.k])return;let x=ins[fd.k].value;x=fd.t==='area'?x.replace(/\s+$/,''):x.trim();if(fd.t==='num'&&x!=='')x=String(Math.max(0,Math.round(+x*10)/10));v[fd.k]=x});
+    const has=T.fields.some(fd=>ins[fd.k]&&fd.t!=='choice'&&!fd.def&&v[fd.k])||att.length||lk.length;
+    if(!has){leave();return}
     chDrop(orig.filter(id=>!att.some(x=>x.id===id)));
-    const list=chData[name]||(chData[name]=[]);let id;if(e){e.title=title;e.body=body;e.u=Date.now();id=e.id;if(att.length)e.files=att;else delete e.files;if(lk.length)e.links=lk;else delete e.links}else{id=Date.now().toString(36);const n={id,d:Date.now(),title,body};if(att.length)n.files=att;if(lk.length)n.links=lk;list.push(n)}
-    chSave();chEditing=null;chSt.textContent='Kept.';renderCh(id);renderToc()});
+    const all=chData[name]||(chData[name]=[]),tgt=e||{id:Date.now().toString(36),d:Date.now()};
+    T.fields.forEach(fd=>{if(!ins[fd.k])return;if(v[fd.k])tgt[fd.k]=v[fd.k];else delete tgt[fd.k]});
+    if(att.length)tgt.files=att;else delete tgt.files;if(lk.length)tgt.links=lk;else delete tgt.links;
+    if(e)e.u=Date.now();else all.push(tgt);
+    chSave();chEditing=null;chSt.textContent='Kept.';renderCh(tgt.id);renderToc()});
   f.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();leave()}});
-  requestAnimationFrame(()=>(e?b:t).focus());return f}
-function renderCh(focusId){const name=chName,list=chData[name]||[];chList.replaceChildren();chEmpty.hidden=list.length>0;
-  list.forEach(e=>{const li=document.createElement('li');li.className='ch-leaf';li.dataset.id=e.id;
-    if(chEditing===e.id){li.append(chForm(e));chList.append(li);return}
-    const h=document.createElement('h3');h.textContent=e.title||'Untitled';const tm=document.createElement('time');tm.dateTime=new Date(e.d).toISOString().slice(0,10);tm.textContent=chDate(e.d);
-    const p=document.createElement('p');p.textContent=e.body;if(!e.body)p.hidden=true;
-    const row=document.createElement('div');row.className='am-row';const lab=e.title||'this leaf';
-    row.append(chB('Edit','am-btn',()=>{chEditing=e.id;chSt.textContent='';renderCh()},`Edit ${lab}`),
-      chB('Remove','am-btn',()=>{if(!confirm(`Remove “${lab}”${e.files&&e.files.length?' and its attachments':''}? This cannot be undone.`))return;if(e.files)chDrop(e.files.map(x=>x.id));const l=chData[name].filter(x=>x!==e);if(l.length)chData[name]=l;else delete chData[name];chSave();chSt.textContent='Removed.';renderCh('add');renderToc()},`Remove ${lab}`));
-    li.append(h,tm,p);if(e.files&&e.files.length)li.append(chAttView(e.files));if(e.links&&e.links.length)li.append(chLinkView(e.links));li.append(row);chList.append(li)});
+  requestAnimationFrame(()=>{const first=grid.querySelector('input,select,textarea');if(first)first.focus()});return f}
+function chLeaf(e,tk,lvl){const li=document.createElement('li');li.className='ch-leaf'+(tk==='exerciselog'?' ch-compact':'');li.dataset.id=e.id;
+  if(chEditing===e.id){li.append(chForm(e));return li}
+  let head='',meta='';
+  if(tk==='curricular'){head=e.title||e.kind||'Untitled';meta=[e.kind,fDay(e.date)].filter(Boolean).join(' · ')}
+  else if(tk==='extracurricular'){head=e.title||e.kind||'Untitled';meta=[e.role,e.from?fMon(e.from)+' – '+(e.to?fMon(e.to):'present'):''].filter(Boolean).join(' · ')}
+  else if(tk==='readinglog'){head=e.title||'Untitled';meta=[e.author,e.from?'Started '+fDay(e.from):'',e.to?'Finished '+fDay(e.to):''].filter(Boolean).join(' · ')}
+  else if(tk==='exerciselog'){head=e.activity||e.title||'Session';meta=[fDay(dateOf(e)),e.min?e.min+' min':'',e.km?e.km+' km':''].filter(Boolean).join(' · ')}
+  else if(tk==='nocturne'){head=fNight(dateOf(e));meta=e.title||''}
+  else{head=e.title||'Untitled';meta=chDate(e.d)}
+  const h=document.createElement(lvl);h.textContent=head;const m=document.createElement('p');m.className='ch-meta';m.textContent=meta;m.hidden=!meta;
+  const p=document.createElement('p');p.className='ch-body';p.textContent=e.body||'';p.hidden=!e.body;
+  const row=document.createElement('div');row.className='am-row';const lab=head;
+  row.append(chB('Edit','am-btn',()=>{chEditing=e.id;chSt.textContent='';renderCh()},`Edit ${lab}`),
+    chB('Remove','am-btn',()=>{if(!confirm(`Remove “${lab}”? This cannot be undone.`))return;if(e.files)chDrop(e.files.map(x=>x.id));const l=chData[chName].filter(x=>x!==e);if(l.length)chData[chName]=l;else delete chData[chName];chSave();chSt.textContent='Removed.';renderCh('add');renderToc()},`Remove ${lab}`));
+  li.append(h,m,p);if(e.files&&e.files.length)li.append(chAttView(e.files));if(e.links&&e.links.length)li.append(chLinkView(e.links));li.append(row);return li}
+function chSummary(tk,all){const box=document.getElementById('chSum');box.replaceChildren();box.hidden=!all.length;if(!all.length)return;
+  const fact=(n,t)=>{const s=document.createElement('span');const b=document.createElement('b');b.textContent=n;s.append(b,' '+t);box.append(s)};
+  if(tk==='curricular'){const subs=[...new Set(all.map(x=>x.subject||'Other'))];fact(all.length,all.length===1?'record':'records');fact(subs.length,subs.length===1?'subject':'subjects');
+    if(subs.length>1){const c=document.createElement('div');c.className='ch-chips';c.setAttribute('role','group');c.setAttribute('aria-label','Show one subject');
+      ['',...subs].forEach(s=>{const b=chB(s||'All','ch-chip',()=>{chFilter=s;renderCh()});b.setAttribute('aria-pressed',String((chFilter||'')===s));c.append(b)});box.append(c)}}
+  else if(tk==='extracurricular'){const k=CH_TYPES.extracurricular.fields[0].opts;k.forEach(x=>{const n=all.filter(e=>(e.kind||'Other')===x).length;if(n)fact(n,n===1?x.toLowerCase():PLURAL[x].toLowerCase())});
+    const on=all.filter(e=>e.from&&!e.to).length;if(on)fact(on,'going on')}
+  else if(tk==='readinglog'){const y=String(new Date().getFullYear()),fin=all.filter(e=>e.status==='Finished'&&(e.to||'').startsWith(y)).length;fact(fin,'finished in '+y);
+    const now=all.filter(e=>(e.status||'Reading')==='Reading');fact(now.length,'reading now');const tr=all.filter(e=>e.status==='To read').length;if(tr)fact(tr,'to read')}
+  else if(tk==='exerciselog'){const d=new Date(),mon=isoOf(new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7)),mk=todayISO().slice(0,7);
+    const wk=all.filter(e=>dateOf(e)>=mon),mo=all.filter(e=>dateOf(e).startsWith(mk)),sum=(l,k)=>Math.round(l.reduce((a,e)=>a+(+e[k]||0),0)*10)/10;
+    fact(wk.length,wk.length===1?'session this week':'sessions this week');fact(sum(wk,'min'),'min this week');fact(mo.length,'this month');const km=sum(mo,'km');if(km)fact(km,'km this month')}
+  else if(tk==='nocturne'){fact(all.length,all.length===1?'night written':'nights written');const last=all.map(dateOf).sort().pop();const s=document.createElement('span');s.textContent='Last on '+fDay(last);box.append(s)}
+  else box.hidden=true}
+function renderCh(focusId){const name=chName,tk=chType(name),T=CH_TYPES[tk]||CH_GENERIC,all=chData[name]||[];
+  chList.replaceChildren();chList.className='ch-list ch-t-'+(tk||'plain');chEmpty.textContent=T.empty;chEmpty.hidden=all.length>0;chSummary(tk,all);
+  let groups;
+  if(tk==='curricular'){const subs=[...new Set(all.map(x=>x.subject||'Other'))];if(chFilter&&!subs.includes(chFilter))chFilter='';
+    groups=(chFilter?[chFilter]:subs).map(s=>[s,all.filter(x=>(x.subject||'Other')===s).sort((a,b)=>dateOf(b).localeCompare(dateOf(a))||b.d-a.d)])}
+  else if(tk==='extracurricular')groups=CH_TYPES.extracurricular.fields[0].opts.map(k=>[PLURAL[k],all.filter(x=>(x.kind||'Other')===k).sort(desc('from'))]);
+  else if(tk==='readinglog')groups=[['Reading now',all.filter(x=>(x.status||'Reading')==='Reading').sort(desc('from'))],['To read',all.filter(x=>x.status==='To read')],['Finished',all.filter(x=>x.status==='Finished').sort(desc('to'))]];
+  else if(tk==='exerciselog'||tk==='nocturne')groups=[['',all.slice().sort((a,b)=>dateOf(b).localeCompare(dateOf(a))||b.d-a.d)]];
+  else groups=[['',all]];
+  groups.filter(g=>g[1].length).forEach(([g,items])=>{if(g){const gh=document.createElement('li');gh.className='ch-gh';const h=document.createElement('h3');h.textContent=g;gh.append(h);chList.append(gh)}
+    items.forEach(e=>chList.append(chLeaf(e,tk,g?'h4':'h3')))});
   if(chEditing==='new')chNew.replaceChildren(chForm(null));
-  else{const a=chB('','ch-add',()=>{chEditing='new';chSt.textContent='';renderCh()});a.innerHTML='<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>Add a leaf';chNew.replaceChildren(a)}
+  else{const a=chB('','ch-add',()=>{chEditing='new';chSt.textContent='';renderCh()});a.innerHTML='<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>';a.append(T.add);chNew.replaceChildren(a)}
   if(focusId==='add')chNew.querySelector('.ch-add').focus();else if(focusId){const b=chList.querySelector(`[data-id="${focusId}"] .am-btn`);if(b)b.focus()}}
 const route=()=>{const h=location.hash,a=h==='#about'||h==='#welcome';if(!a&&owlRun)owlRun.stop();let pn=h.startsWith('#p/')?decodeURIComponent(h.slice(3)):'';const pi=TOC.findIndex(o=>o.name===pn);if(pi<0||TOC[pi].href)pn='';
   const al=h==='#almanac'||h.startsWith('#almanac/');alMonth=al?h.slice(9):'';cover.hidden=a||!!pn||al;about.hidden=!a;plate.hidden=!pn;alEl.hidden=!al;
   if(al){buildAlmanac(alMonth);document.title=(alMonth?MN[+alMonth.slice(5)-1]+' · ':'')+'Almanac · Ex Libris';document.getElementById(alMonth?'amTitle':'alTitle').focus({preventScroll:true});requestAnimationFrame(()=>window.scrollTo(0,0));return}
   if(pn){const pl=PLATES[pn],img=document.getElementById('plateImg');plate.classList.toggle('bare',!pl);if(pl){img.src='art/'+pl[0]+'.webp';img.alt=pl[1]}else{img.removeAttribute('src');img.alt=''}
-    chName=pn;chEditing=null;document.getElementById('chSt').textContent='';renderCh();
+    chName=pn;chEditing=null;chFilter='';document.getElementById('chSt').textContent='';renderCh();
     document.getElementById('plateNum').textContent=roman(pi+1);document.getElementById('plateTitle').textContent=pn;document.title=pn+' · Ex Libris';
     window.scrollTo(0,0);document.getElementById('plateTitle').focus({preventScroll:true});return}
   document.title='Ex Libris';
@@ -614,7 +709,7 @@ function owlPost(){
   let letter=card.parentElement;if(!letter.classList.contains('letter')){letter=document.createElement('div');letter.className='letter';card.before(letter);letter.append(card)}
   if(owlRun)owlRun.stop();letter.style.cssText='';
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!letter.animate){if(letter.animate)letter.animate([{opacity:0},{opacity:1}],{duration:400,easing:'ease-out'});return}
-  const r=letter.getBoundingClientRect(),W=innerWidth,H=innerHeight,dpr=devicePixelRatio||1,anims=[];let raf=0,stopped=false;
+  const Z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,r0=letter.getBoundingClientRect(),r={left:r0.left/Z,top:r0.top/Z,width:r0.width/Z,height:r0.height/Z},W=innerWidth/Z,H=innerHeight/Z,dpr=devicePixelRatio||1,anims=[];let raf=0,stopped=false;
   const cv=document.createElement('canvas');cv.className='env-dust';cv.width=W*dpr;cv.height=H*dpr;cv.style.cssText=`width:${W}px;height:${H}px`;document.body.append(cv);
   const g=cv.getContext('2d');g.scale(dpr,dpr);
   const sheen=document.createElement('i');sheen.className='iv-sheen';card.append(sheen);

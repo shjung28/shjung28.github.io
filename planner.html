@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>/* on a computer screen the site reads best a size down, like browser zoom at 90% */@media (min-width:900px){html{zoom:.9}}</style></head><body>
 <title>Book of Hours · Ex Libris</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%233b3c40'/><path d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2213,19 +2213,21 @@
     openBook(i);
     volsEl.classList.add("leaving");
     if(reduce||!volsEl.animate){ const a=volsEl.animate?volsEl.animate([{opacity:1},{opacity:0}],{duration:280,easing:"ease-out",fill:"forwards"}):null; if(a) a.onfinish=hideVols; else hideVols(); return; }
-    const cov=v.querySelector(".vol-cover"), R=cov.getBoundingClientRect();
+    // 페이지 전체에 zoom이 걸려 있으면(GitHub 판 90%) 화면 좌표를 CSS 좌표로 바꿔서 쓴다
+    const Z=parseFloat(getComputedStyle(document.documentElement).zoom)||1, box=el=>{const b=el.getBoundingClientRect();return {left:b.left/Z,top:b.top/Z,width:b.width/Z,height:b.height/Z}};
+    const cov=v.querySelector(".vol-cover"), R=box(cov);
     const stacked=getComputedStyle(spread).flexDirection==="column";
-    const T=(stacked?planners[0]:planners[1]).el.getBoundingClientRect();
+    const T=box((stacked?planners[0]:planners[1]).el);
     const W=T.width, H=Math.round(W*R.height/R.width), k=R.width/W;
     const ob=document.createElement("div"); ob.className="ob";
     ob.style.cssText="left:"+T.left+"px;top:"+T.top+"px;width:"+W+"px;height:"+H+"px;";
-    const NL=6, CZ=NL+2;
+    const NL=6, TH=Math.max(6,Math.round(W*.018)), CZ=NL+2+TH/2; // TH: 표지 두께
     // 종이 한 장 = 세로 띠 NS개를 이어 붙인 것. 띠마다 조금씩 더 꺾여서 넘길 때 종이가 휘어진다
     const NS=12, sw=100/NS;
     const strip=(k)=>'<div class="ob-st" style="width:'+(k?100:sw)+'%;'+(k?'left:100%;':'')+'"><div class="ob-lf ob-lf-f" style="background-position:'+(-k*W/NS)+'px 0"><i class="ob-lsh"></i></div><div class="ob-lf ob-lf-b" style="background-position:'+(k*W/NS)+'px 0"><i class="ob-lsh"></i></div>';
     const chain=()=>{ let h=""; for(let k=0;k<NS;k++) h+=strip(k); for(let k=0;k<NS;k++) h+="</div>"; return h; };
     let leaves=""; for(let j=0;j<NL;j++) leaves+='<div class="ob-leaf" style="transform:translateZ('+(NL-j)+'px)">'+chain()+'</div>';
-    ob.innerHTML='<div class="ob-book"><div class="ob-page"><i class="ob-shade"></i></div>'+leaves+'<div class="ob-cover" style="transform:translateZ('+CZ+'px)"><div class="ob-front">'+cov.innerHTML+'<i class="ob-dim"></i></div><div class="ob-back"></div></div></div>';
+    ob.innerHTML='<div class="ob-book"><div class="ob-page"><i class="ob-shade"></i></div>'+leaves+'<div class="ob-cover" style="--th:'+TH+'px;transform:translateZ('+CZ+'px)"><div class="ob-front">'+cov.innerHTML+'<i class="ob-dim"></i></div><div class="ob-back"></div><i class="ob-edge ob-edge-r"></i><i class="ob-edge ob-edge-t"></i><i class="ob-edge ob-edge-b"></i></div></div>';
     volsEl.classList.remove("rising"); volsEl.appendChild(ob); v.classList.add("lifted");
     const rest=[...volsEl.querySelectorAll(".vols-head,.vols-foot,.vols-back,.vol:not(.lifted)")];
     rest.forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:380,easing:"ease-out",fill:"forwards"}));
@@ -2234,7 +2236,7 @@
     const swing={duration:1050,delay:620,easing:"cubic-bezier(.55,.02,.2,1)",fill:"both"};
     // 쌓임 순서는 translateZ를 회전보다 먼저 줘서 책등(왼쪽 끝)이 움직이지 않게 하고, 종이가 옆으로 선 순간(-90°)에 바꾼다
     const turn=(zA,zB)=>[{transform:"translateZ("+zA+"px) rotateY(0deg)"},{transform:"translateZ("+zA+"px) rotateY(-90deg)",offset:.5},{transform:"translateZ("+zB+"px) rotateY(-90deg)",offset:.5001},{transform:"translateZ("+zB+"px) rotateY(-180deg)"}];
-    ob.querySelector(".ob-cover").animate(turn(CZ,0),swing);
+    ob.querySelector(".ob-cover").animate(turn(CZ,-TH/2),swing);
     // 닫혀 있는 동안 종이 가장자리가 표지 밖으로 비치지 않게, 표지가 들리기 시작할 때 종이를 보인다 (opacity는 3D를 평평하게 만들어 visibility로)
     ob.querySelectorAll(".ob-page,.ob-leaf").forEach(e=>e.animate([{visibility:"hidden"},{visibility:"visible"}],{duration:1,delay:swing.delay+60,fill:"both"}));
     // then the leaves go over, one at a time: quick at first, the last few slowing as the book settles open

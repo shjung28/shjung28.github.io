@@ -169,7 +169,15 @@ body.vols-on{overflow:hidden}
 .ob-front .vol-dates{font-size:15px}
 .ob-front .vol-stat{font-size:12px}
 .ob-dim{position:absolute;inset:0;background:#000;opacity:0}
-.ob-back{transform:rotateY(180deg);background:linear-gradient(270deg,rgba(30,38,50,.12),rgba(30,38,50,0) 10%),#e9ebee}
+.ob-front{transform:translateZ(calc(var(--th,0px)/2))}
+.ob-back{transform:rotateY(180deg) translateZ(calc(var(--th,0px)/2));background:linear-gradient(270deg,rgba(30,38,50,.12),rgba(30,38,50,0) 10%),#e9ebee}
+/* the board has a body: its fore-edge and head and tail show as the cover swings */
+.ob-edge{position:absolute;display:block}
+.ob-edge-r{top:0;bottom:0;left:100%;width:var(--th,0px);transform-origin:0 50%;transform:translateZ(calc(var(--th,0px)/2)) rotateY(90deg);
+  background:linear-gradient(90deg,#4a4640,#35322d 40%,#24221f);box-shadow:inset 1px 0 0 rgba(235,229,217,.16),inset -1px 0 0 rgba(0,0,0,.5)}
+.ob-edge-t,.ob-edge-b{left:0;right:0;height:var(--th,0px);transform-origin:50% 0;transform:translateZ(calc(var(--th,0px)/2)) rotateX(-90deg);
+  background:linear-gradient(180deg,#3d3a35,#24221f)}
+.ob-edge-t{top:0}.ob-edge-b{top:100%}
 
 button.tb-back{all:unset;cursor:pointer;font:italic 500 17px/1 var(--lat);color:var(--ink2);padding:4px 14px 4px 6px;margin-right:4px;border-right:1px solid var(--line);white-space:nowrap}
 button.tb-back:hover{color:var(--ink)}
