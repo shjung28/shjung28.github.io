@@ -139,7 +139,7 @@
   .dot.eraser{background:#fff; border:1.5px dashed #cfc9bd; display:flex; align-items:center; justify-content:center; font-size:9px; color:#bbb4a8;}
   .dot.eraser.sel{border:2px solid #6a655c;}
   .dot.lineTool{background:#fff; border:1px solid #d7d9dd; position:relative;}
-  .dot.lineTool::after{content:""; position:absolute; left:2px; right:2px; top:50%; height:2px; background:#9a958c; transform:translateY(-50%);}
+  .dot.lineTool::after{content:""; position:absolute; left:2px; right:2px; top:50%; height:2px; background:#7d8492; transform:translateY(-50%);}
   .dot.lineTool.sel{border:2px solid #6a655c;}
 
   .tt{user-select:none;}
@@ -149,8 +149,8 @@
   .tt-track{position:relative; flex:0 0 138px; width:138px; border-top:1px solid #34353a; cursor:crosshair;}
   .tt-row:last-child .tt-track{border-bottom:1px solid #34353a;}
   .tt-div{position:absolute; top:0; bottom:0; width:1px; background:#2f3035; pointer-events:none;}
-  .tt-bar{position:absolute; top:4px; bottom:4px; border-radius:2px; pointer-events:none; opacity:1; box-shadow:inset 2px 0 0 color-mix(in oklab, var(--c, transparent) 70%, #1b1d22);}
-  .tt-hline{position:absolute; top:50%; height:6.5px; transform:translateY(-50%); background:#e2e4e8; pointer-events:none; z-index:2; border-radius:3.25px;}
+  .tt-bar{position:absolute; top:4px; bottom:4px; border-radius:2px; pointer-events:none; opacity:1;}
+  .tt-hline{position:absolute; top:50%; height:6.5px; transform:translateY(-50%); background:#7d8492; pointer-events:none; z-index:2; border-radius:3.25px;}
   .tt-label{position:absolute; inset:0; width:100%; border:none; outline:none; background:transparent;
     text-align:center; font-family:"Cormorant Garamond","Noto Serif KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; font-size:10px; color:#1e1d1b; z-index:3; pointer-events:none; padding:0 6px;}
   .tt-label.editing{pointer-events:auto; cursor:text; background:rgba(255,255,255,.14);}
