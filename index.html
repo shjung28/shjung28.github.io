@@ -122,15 +122,28 @@ a{color:inherit}
 .ch-empty{margin:0;color:var(--muted);font-size:16px}
 .ch-list{list-style:none;margin:0;padding:0}
 /* Reading Log: the covers stand first, like books face-out on a shelf */
-.ch-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:26px 18px;margin:0 0 34px}
+.plate .rl-back{display:none}
+.plate.rl .ch .back,.plate.rl #chSum,.plate.rl #chList,.plate.rl #chEmpty{display:none}
+.plate.rl .rl-back{display:table;grid-column:1/-1;justify-self:center;margin-top:10px}
+.plate.rl .frame{position:static;width:min(100%,380px)}
+.plate.rl{min-height:0;align-items:center}
+.ch-shelf{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,56px);width:100%;max-width:1040px;justify-self:center;margin-top:0;padding-top:clamp(28px,4vh,44px);border-top:1px solid var(--line)}
+.ch-shelf[hidden]{display:none}
+.ch-sec h3{margin:0 0 20px;display:flex;align-items:baseline;justify-content:center;gap:10px;font:italic 400 24px/1 var(--latin);color:var(--accent-hi)}
+.ch-sec h3 b{font:400 14px/1 var(--latin);color:var(--muted);font-style:normal}
+.ch-sec .bk{display:grid;grid-template-columns:repeat(auto-fit,124px);justify-content:center;gap:26px 18px}
+.ch-sec .none{margin:0;text-align:center;color:var(--muted);font:italic 400 16px/1.4 var(--latin)}
+.ch-book.add .cv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:transparent;border:1px dashed rgba(var(--ahr),.45);color:var(--accent-hi);font:italic 400 15px/1.2 var(--latin)}
+.ch-book.add .cv svg{opacity:.8}
+.ch-book.add:hover .cv{border-style:solid}
+@media (max-width:760px){.ch-shelf{grid-template-columns:1fr}.ch-sec .bk{grid-template-columns:repeat(auto-fit,minmax(0,112px))}}
 .ch-book{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:10px;align-content:start;min-width:0}
-.ch-book .cv{position:relative;aspect-ratio:2/3;overflow:hidden;background:var(--bg-2);border:1px solid var(--line);box-shadow:0 10px 22px -14px rgba(0,0,0,.8);transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s}
+.ch-book .cv{position:relative;aspect-ratio:2/3;overflow:hidden;background:var(--bg-2);border:1px solid var(--line);transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .35s}
 .ch-book .cv img{display:block;width:100%;height:100%;object-fit:cover}
 .ch-book .cv .ti{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:12px 10px;font:italic 400 15px/1.2 var(--latin);color:var(--text);overflow:hidden;overflow-wrap:anywhere;border-left:3px solid rgba(var(--ahr),.55)}
 .ch-book .cv .ti small{font:400 11px/1.3 var(--kr);color:var(--muted);font-style:normal}
 .ch-book .cap{font:400 13px/1.35 var(--kr);color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ch-book.now .cap{color:var(--accent-hi)}
-.ch-book:hover .cv{transform:translateY(-4px);box-shadow:0 18px 28px -16px rgba(0,0,0,.9)}
+.ch-book:hover .cv{transform:translateY(-3px);border-color:rgba(var(--ahr),.5)}
 .ch-book:focus-visible .cv{outline:1px solid var(--accent-hi);outline-offset:4px}
 .ch-leaf.has-cov{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:24px;align-items:start}
 .ch-leaf.has-cov>*{grid-column:2}
@@ -142,8 +155,7 @@ a{color:inherit}
 .ch-covpick .cv img{width:100%;height:100%;object-fit:cover}
 .ch-covpick .am-row{margin:0}
 @media (prefers-reduced-motion:reduce){.ch-book .cv{transition:none}.ch-leaf.flash{animation:none}}
-@media (max-width:860px){.plate:has(#chShelf:not([hidden])) #plateFig{display:none}}
-@media (max-width:520px){.ch-shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 12px}.ch-book .cv .ti{font-size:13px;padding:9px 8px}}
+@media (max-width:520px){.ch-book .cv .ti{font-size:13px;padding:9px 8px}}
 .ch-leaf{padding:26px 0 24px;border-bottom:1px solid var(--line)}
 .ch-leaf:first-child{padding-top:4px}
 .ch-leaf h3{margin:0;font:500 26px/1.25 var(--kr);letter-spacing:.01em;color:var(--text)}
@@ -516,7 +528,6 @@ a{color:inherit}
     <span class="num" id="plateNum"></span>
     <h2 id="plateTitle" tabindex="-1"></h2>
     <div class="rule" aria-hidden="true"><i></i></div>
-    <div class="ch-shelf" id="chShelf" role="list" aria-label="Book covers" hidden></div>
     <div class="ch-sum" id="chSum" hidden></div>
     <p class="ch-empty" id="chEmpty">A blank page for now. Add the first leaf below.</p>
     <ol class="ch-list" id="chList" aria-label="Leaves in this chapter"></ol>
@@ -524,6 +535,8 @@ a{color:inherit}
     <p class="ch-st" id="chSt" role="status" aria-live="polite"></p>
     <a class="back" href="#">Back to the contents</a>
   </div>
+  <section class="ch-shelf" id="chShelf" aria-label="Books" hidden></section>
+  <a class="back rl-back" href="#">Back to the contents</a>
 </main>
 
 <main class="commons" id="commonsPage" hidden>
@@ -796,6 +809,7 @@ function chForm(e){const name=chName,tk=chType(name),T=CH_TYPES[tk]||CH_GENERIC,
   const orig=e&&e.files?e.files.map(x=>x.id):[],att=e&&e.files?e.files.slice():[],added=[];
   const leave=()=>{chDrop(added);chEditing=null;renderCh(e?e.id:'add')};
   row.append(keep,chB('Cancel','am-btn',leave));
+  if(e&&tk==='readinglog')row.append(chB('Remove this book','am-btn',()=>{if(!confirm(`Remove “${e.title||'this book'}”? This cannot be undone.`))return;if(e.files)chDrop(e.files.map(x=>x.id));if(covers[e.id])covPut(e.id,null);const l=chData[name].filter(x=>x!==e);if(l.length)chData[name]=l;else delete chData[name];chSave();chEditing=null;chSt.textContent='Removed.';renderCh();renderToc()}));
   if(att.length){const fb=document.createElement('div');fb.className='ch-files';const ul=document.createElement('ul');ul.className='ch-flist';
     const draw=()=>{ul.replaceChildren();att.forEach(x=>{const li=document.createElement('li');li.innerHTML='<span class="f"></span><span class="z"></span>';li.querySelector('.f').textContent=x.name;li.querySelector('.z').textContent=chSize(x.size);
       li.append(chB('Remove','am-btn',()=>{att.splice(att.indexOf(x),1);draw()},'Remove '+x.name));ul.append(li)})};draw();fb.append(ul);f.append(fb)}
@@ -843,14 +857,17 @@ function chLeaf(e,tk,lvl){const li=document.createElement('li');li.className='ch
   const row=document.createElement('div');row.className='am-row';const lab=head;
   row.append(chB('Edit','am-btn',()=>{chEditing=e.id;chSt.textContent='';renderCh()},`Edit ${lab}`),
     chB('Remove','am-btn',()=>{if(!confirm(`Remove “${lab}”? This cannot be undone.`))return;if(e.files)chDrop(e.files.map(x=>x.id));if(covers[e.id])covPut(e.id,null);const l=chData[chName].filter(x=>x!==e);if(l.length)chData[chName]=l;else delete chData[chName];chSave();chSt.textContent='Removed.';renderCh('add');renderToc()},`Remove ${lab}`));
-  if(tk==='readinglog'&&covers[e.id]){li.classList.add('has-cov');const ci=document.createElement('img');ci.className='ch-cov';ci.src=covers[e.id];ci.alt='';li.append(ci)}
   li.append(h,m,p);if(e.files&&e.files.length)li.append(chAttView(e.files));if(e.links&&e.links.length)li.append(chLinkView(e.links));li.append(row);return li}
-function chShelfDraw(tk,all){const box=document.getElementById('chShelf');box.replaceChildren();box.hidden=tk!=='readinglog'||!all.length;if(box.hidden)return;
-  const st=x=>x.status||'Reading',order=[...all.filter(x=>st(x)==='Reading').sort(desc('from')),...all.filter(x=>st(x)==='To read'),...all.filter(x=>st(x)==='Finished').sort(desc('to'))];
-  order.forEach(e=>{const b=document.createElement('button');b.type='button';b.className='ch-book'+(st(e)==='Reading'?' now':'');b.setAttribute('role','listitem');b.setAttribute('aria-label',(e.title||'Untitled')+(e.author?', '+e.author:'')+' · '+st(e));
-    const cv=document.createElement('span');cv.className='cv';if(covers[e.id]){const im=document.createElement('img');im.src=covers[e.id];im.alt='';im.loading='lazy';cv.append(im)}else{const t=document.createElement('span');t.className='ti';t.textContent=e.title||'Untitled';const a=document.createElement('small');a.textContent=e.author||'';t.append(a);cv.append(t)}
-    const cap=document.createElement('span');cap.className='cap';cap.textContent=st(e)==='Reading'?'Reading now':e.title||'Untitled';
-    b.append(cv,cap);b.addEventListener('click',()=>{const li=chList.querySelector(`[data-id="${e.id}"]`);if(!li)return;li.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});li.classList.remove('flash');void li.offsetWidth;li.classList.add('flash');const eb=li.querySelector('.am-btn');if(eb)eb.focus({preventScroll:true})});box.append(b)})}
+function chShelfDraw(tk,all){const box=document.getElementById('chShelf');box.replaceChildren();const on=tk==='readinglog';box.hidden=!on;plate.classList.toggle('rl',on);if(!on)return;
+  const st=x=>x.status||'Reading',secs=[['Reading now',all.filter(x=>st(x)==='Reading').sort(desc('from'))],['To read',all.filter(x=>st(x)==='To read')],['Finished',all.filter(x=>st(x)==='Finished').sort(desc('to'))]];
+  const open=id=>{chEditing=id;chSt.textContent='';renderCh();const f=chNew.querySelector('form');if(f)f.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})};
+  secs.forEach(([label,items],si)=>{const sec=document.createElement('div');sec.className='ch-sec';const h=document.createElement('h3');h.textContent=label;const n=document.createElement('b');n.textContent=items.length;h.append(' ',n);
+    const g=document.createElement('div');g.className='bk';g.setAttribute('role','list');
+    items.forEach(e=>{const b=document.createElement('button');b.type='button';b.className='ch-book';b.setAttribute('role','listitem');b.setAttribute('aria-label',(e.title||'Untitled')+(e.author?', '+e.author:'')+'. Open to edit');
+      const cv=document.createElement('span');cv.className='cv';if(covers[e.id]){const im=document.createElement('img');im.src=covers[e.id];im.alt='';im.loading='lazy';cv.append(im)}else{const t=document.createElement('span');t.className='ti';t.textContent=e.title||'Untitled';const a=document.createElement('small');a.textContent=e.author||'';t.append(a);cv.append(t)}
+      const cap=document.createElement('span');cap.className='cap';cap.textContent=e.title||'Untitled';b.append(cv,cap);b.addEventListener('click',()=>open(e.id));g.append(b)});
+    if(si===0){const b=document.createElement('button');b.type='button';b.className='ch-book add';b.setAttribute('aria-label','Add a book');b.innerHTML='<span class="cv"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>Add a book</span>';b.addEventListener('click',()=>open('new'));g.append(b)}
+    sec.append(h);if(items.length||si===0)sec.append(g);else{const p=document.createElement('p');p.className='none';p.textContent='None yet';sec.append(p)}box.append(sec)})}
 function chSummary(tk,all){const box=document.getElementById('chSum');box.replaceChildren();box.hidden=!all.length;if(!all.length)return;
   const fact=(n,t)=>{const s=document.createElement('span');const b=document.createElement('b');b.textContent=n;s.append(b,' '+t);box.append(s)};
   if(tk==='curricular'){const subs=[...new Set(all.map(x=>x.subject||'Other'))];fact(all.length,all.length===1?'record':'records');fact(subs.length,subs.length===1?'subject':'subjects');
@@ -876,6 +893,7 @@ function renderCh(focusId){const name=chName,tk=chType(name),T=CH_TYPES[tk]||CH_
   else groups=[['',all]];
   groups.filter(g=>g[1].length).forEach(([g,items])=>{if(g){const gh=document.createElement('li');gh.className='ch-gh';const h=document.createElement('h3');h.textContent=g;gh.append(h);chList.append(gh)}
     items.forEach(e=>chList.append(chLeaf(e,tk,g?'h4':'h3')))});
+  if(tk==='readinglog'){const ed=chEditing&&chEditing!=='new'?all.find(x=>x.id===chEditing):null;chNew.replaceChildren(...(chEditing==='new'?[chForm(null)]:ed?[chForm(ed)]:[]));return}
   if(chEditing==='new')chNew.replaceChildren(chForm(null));
   else{const a=chB('','ch-add',()=>{chEditing='new';chSt.textContent='';renderCh()});a.innerHTML='<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>';a.append(T.add);chNew.replaceChildren(a)}
   if(focusId==='add')chNew.querySelector('.ch-add').focus();else if(focusId){const b=chList.querySelector(`[data-id="${focusId}"] .am-btn`);if(b)b.focus()}}
