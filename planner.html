@@ -149,7 +149,7 @@
   .tt-track{position:relative; flex:0 0 138px; width:138px; border-top:1px solid #34353a; cursor:crosshair;}
   .tt-row:last-child .tt-track{border-bottom:1px solid #34353a;}
   .tt-div{position:absolute; top:0; bottom:0; width:1px; background:#2f3035; pointer-events:none;}
-  .tt-bar{position:absolute; top:4px; bottom:4px; border-radius:0; pointer-events:none; opacity:1;}
+  .tt-bar{position:absolute; top:4px; bottom:4px; border-radius:2px; pointer-events:none; opacity:1; box-shadow:inset 2px 0 0 color-mix(in oklab, var(--c, transparent) 70%, #1b1d22);}
   .tt-hline{position:absolute; top:50%; height:6.5px; transform:translateY(-50%); background:#e2e4e8; pointer-events:none; z-index:2; border-radius:3.25px;}
   .tt-label{position:absolute; inset:0; width:100%; border:none; outline:none; background:transparent;
     text-align:center; font-family:"Cormorant Garamond","Noto Serif KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; font-size:10px; color:#1e1d1b; z-index:3; pointer-events:none; padding:0 6px;}
@@ -1258,7 +1258,7 @@
       saveSyncMeta();
     }
     if(changed.length) syncApplyRemote(changed);
-    if(!snap.metadata.fromCache) syncImportHint(snap);
+    if(!snap.metadata.fromCache){ syncImportHint(snap); setTimeout(recolorOnce,0); }
   }
   function syncImportHint(snap){
     const el=document.getElementById("importHint"); if(!el) return;
@@ -1363,18 +1363,46 @@
   const DOW_EN=["SUN","MON","TUE","WED","THU","FRI","SAT"];
   function fmtDate(ds){ if(!ds) return ""; const p=ds.split("-"); return p[0]+"."+p[1]+"."+p[2]+" ("+DOW_EN[new Date(ds+"T00:00:00").getDay()]+")"; }
   const DEFAULT_CATS=[
-    {name:"HAFS", color:"#34406e", nobg:true},
-    {name:"KL", color:"#e6d28e", nobg:true},
+    {name:"HAFS", color:"#66709a", nobg:true},
+    {name:"KL", color:"#e0c890", nobg:true},
     {name:"ENG", color:"#d49a92", nobg:true},
     {name:"BIO1", color:"#a8c4a0", nobg:true},
     {name:"ALG", color:"#9aa3cc", nobg:true},
-    {name:"CAL1", color:"#8b78b4", nobg:true},
+    {name:"CAL1", color:"#9a88bd", nobg:true},
     {name:"PHY1", color:"#93b4cf", nobg:true},
     {name:"CHE1", color:"#d3a988", nobg:true},
-    {name:"ETC", color:"#aaa59c", nobg:true},
+    {name:"ETC", color:"#a3a9b2", nobg:true},
   ];
 
   let cats=loadCats();
+  // 한 번만: 저장된 과목 색을 차분한 기본 색으로 옮기고, 이미 칠한 시간표·기록의 같은 색도 함께 바꾼다
+  const RECOLOR_KEY="planner_v2_recolor1";
+  function recolorOnce(){
+    try{
+      if(!lsGet(RECOLOR_KEY)){ const want={}; DEFAULT_CATS.forEach(c=>{ want[c.name.toLowerCase()]=c.color; }); recolorBy(c=>want[(c.name||"").trim().toLowerCase()]); lsSet(RECOLOR_KEY,"1"); }
+      // ETC를 따뜻한 회색에서 차가운 회색으로 (그 색을 그대로 쓰고 있을 때만)
+      // 밝기를 맞춰 한 팔레트로: 남색·노랑·보라만 살짝 (앞서 추천한 그 색을 쓰고 있을 때만)
+      if(!lsGet("planner_v2_recolor3")){ const T={hafs:["#34406e","#66709a"],kl:["#e6d28e","#e0c890"],cal1:["#8b78b4","#9a88bd"]}; recolorBy(c=>{ const t=T[(c.name||"").trim().toLowerCase()]; return t&&(c.color||"").toLowerCase()===t[0]?t[1]:""; }); lsSet("planner_v2_recolor3","1"); }
+      // 마지막으로 한 번: 이름이 같은 과목은 지금 기본 색과 똑같이 맞춘다
+      if(!lsGet("planner_v2_recolor4")){ const want={}; DEFAULT_CATS.forEach(c=>{ want[c.name.toLowerCase()]=c.color; }); recolorBy(c=>want[(c.name||"").trim().toLowerCase()]); lsSet("planner_v2_recolor4","1"); lsSet("planner_v2_recolor2","1"); }
+      if(!lsGet("planner_v2_recolor2")){ recolorBy(c=>(c.name||"").trim().toLowerCase()==="etc"&&(c.color||"").toLowerCase()==="#aaa59c"?"#a3a9b2":""); lsSet("planner_v2_recolor2","1"); }
+    }catch(e){}
+  }
+  function recolorBy(pick){
+    {
+      const map={};
+      cats.forEach(c=>{ const n=pick(c); if(!n) return; const o=(c.color||"").toLowerCase(); if(o&&o!==n) map[o]=n; c.color=n; if(c.nobg) delete c.tc; });
+      const olds=Object.keys(map);
+      if(olds.length){
+        const re=new RegExp(olds.map(o=>o.replace(/[#]/g,"\\#")).join("|"),"gi");
+        const keys=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.indexOf("planner_v2_")===0&&k!==CATS_KEY&&k!=="planner_v2_diag") keys.push(k); }
+        keys.forEach(k=>{ const v=lsGet(k); if(typeof v!=="string") return; const nv=v.replace(re,m=>map[m.toLowerCase()]||m); if(nv!==v) lsSet(k,nv); });
+        saveCats();
+        planners.concat(monthPlanners).forEach(x=>x.load(x.getDate())); refreshAllCats(); if(typeof refreshAllDots==="function") refreshAllDots();
+        const ce=document.getElementById("catEditor"); if(ce&&ce.classList.contains("show")) renderCatEditor();
+      }
+    }
+  }
   let ddayTarget=lsGet(DDAY_KEY)||"";
   let selColor=cats.length?cats[0].color:"#7ec8e3";
   let eraseMode=false;
@@ -1579,7 +1607,7 @@
           const col=state.mins[base+m]; if(!col){m++;continue;}
           let start=m; while(m<60 && state.mins[base+m]===col) m++;
           const bar=document.createElement("div"); bar.className="tt-bar";
-          bar.style.left=(start/60*100)+"%"; bar.style.width=((m-start)/60*100)+"%"; bar.style.background=col;
+          bar.style.left=(start/60*100)+"%"; bar.style.width=((m-start)/60*100)+"%"; bar.style.background=col; bar.style.setProperty("--c",col);
           track.appendChild(bar);
         }
       });
