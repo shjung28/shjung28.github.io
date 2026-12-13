@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="exl-auth.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ex Libris</title>
 <meta name="description" content="Ex Libris, Latin for ‘from the library of’. A private library where JSH shelves what they read, make and think, one volume at a time.">
@@ -19,10 +20,10 @@
    INKS   charcoal #151515 · charcoal-2 #222 · ivory #ebe5d9 · stone #9a958c · burgundy #8f2b2b (accent only)
    TYPE   Cormorant Garamond for Latin, Noto Serif KR for Korean
    MOTION the page settles once as it opens; nothing else moves */
-:root{color-scheme:dark;--bg:#151515;--bg-2:#222222;--paper:#e8dbbf;--ink:#24180f;--text:#ebe5d9;--muted:#9a958c;--line:rgba(235,229,217,.22);--accent:#8f2b2b;--accent-hi:#c9655c;
+:root{color-scheme:dark;--bg:#151515;--bg-2:#222222;--paper:#e8dbbf;--ink:#24180f;--text:#ebe5d9;--muted:#9a958c;--line:rgba(235,229,217,.22);--accent:#8f2b2b;--accent-hi:#c9655c;--ahr:201,101,92;--ribbon:#76201f;
   --latin:"Cormorant Garamond",Georgia,serif;--kr:"Cormorant Garamond","Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif}
 *{box-sizing:border-box}
-html{background:var(--bg)}
+html{background:var(--bg);transition:background-color .6s}
 body{margin:0;min-height:100svh;color:var(--text);font:19px/1.7 var(--kr);font-variant-numeric:lining-nums;word-break:keep-all;overflow-x:clip;
   background:radial-gradient(ellipse 90% 60svh at 50% 40svh,var(--bg-2) 0%,var(--bg) 75%) no-repeat,var(--bg)}
 ::selection{background:var(--accent);color:var(--text)}
@@ -32,7 +33,7 @@ a{color:inherit}
 
 /* the accent: a silk ribbon marker, the owner's initials, the index numerals */
 .ribbon{position:absolute;z-index:1;top:calc(100% - clamp(16px,2vw,26px));right:24%;width:6.5%;aspect-ratio:1/4.3;pointer-events:none;
-  background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,0) 22%,rgba(255,220,210,.10) 46%,rgba(0,0,0,0) 62%,rgba(0,0,0,.4)),#76201f;
+  background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,0) 22%,rgba(255,220,210,.10) 46%,rgba(0,0,0,0) 62%,rgba(0,0,0,.4)),var(--ribbon);
   clip-path:polygon(0 0,100% 0,100% 100%,50% 91%,0 100%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
 #cover{position:relative;isolation:isolate}
 /* a single hairline round the page */
@@ -42,6 +43,11 @@ a{color:inherit}
 .bar .mark{margin-right:auto;font:italic 500 23px/1 var(--latin);text-decoration:none;color:var(--text)}
 .bar a:not(.mark){font-size:15px;text-decoration:none;color:var(--muted);padding:6px 0;letter-spacing:.06em}
 .bar a:not(.mark):hover{color:var(--text)}
+.bar .acct{all:unset;cursor:pointer;font-size:15px;color:var(--muted);padding:6px 0;letter-spacing:.06em;border-bottom:1px solid rgba(154,149,140,.35)}
+.bar .acct:hover{color:var(--text)}
+.bar .acct:focus-visible{outline:1px solid var(--accent-hi);outline-offset:4px}
+.bar a,.bar .acct{white-space:nowrap}
+@media (max-width:520px){.bar{gap:18px}.bar a:not(.mark),.bar .acct{font-size:14px;letter-spacing:.03em}}
 
 /* title page */
 .title{min-height:calc(100svh - 80px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:clamp(36px,6vw,96px);align-items:center;
@@ -72,7 +78,7 @@ a{color:inherit}
 .toc .pg{font:400 17px/1 var(--latin);color:var(--muted);min-width:1.4em;text-align:right}
 .toc .it[data-empty] .nm{color:var(--muted)}
 .toc .it:hover .nm,.toc .it:focus-visible .nm{color:var(--accent-hi)}
-.toc .it:hover .dots{border-bottom-color:rgba(201,101,92,.6)}
+.toc .it:hover .dots{border-bottom-color:rgba(var(--ahr),.6)}
 .toc-edit{all:unset;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
 .toc-edit:not(:disabled){cursor:pointer}
 .toc-edit:not(:disabled):hover,.toc-edit:not(:disabled):focus-visible{color:var(--text)}
@@ -122,7 +128,7 @@ a{color:inherit}
 .ch-leaf p{margin:14px 0 0;font-size:17px;line-height:1.75;color:var(--text);white-space:pre-line;overflow-wrap:anywhere}
 .ch-leaf .am-row{margin-top:14px;gap:22px}
 .ch-new{margin-top:26px}
-.ch-add{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:12px;font:italic 500 20px/1 var(--latin);color:var(--accent-hi);border-bottom:1px solid rgba(201,101,92,.45);padding-bottom:4px}
+.ch-add{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:12px;font:italic 500 20px/1 var(--latin);color:var(--accent-hi);border-bottom:1px solid rgba(var(--ahr),.45);padding-bottom:4px}
 .ch-add:hover{color:var(--text);border-bottom-color:var(--text)}
 .ch-add svg{flex:none}
 .ch-form{display:grid;gap:12px}
@@ -132,7 +138,7 @@ a{color:inherit}
 .ch-form input:focus,.ch-form textarea:focus{outline:none;border-color:var(--accent-hi)}
 .ch-form ::placeholder{color:rgba(154,149,140,.8)}
 .ch-form .am-row{margin-top:4px;gap:22px}
-.ch-keep{all:unset;cursor:pointer;font:italic 500 18px/1 var(--latin);color:var(--accent-hi);border-bottom:1px solid rgba(201,101,92,.45);padding-bottom:3px}
+.ch-keep{all:unset;cursor:pointer;font:italic 500 18px/1 var(--latin);color:var(--accent-hi);border-bottom:1px solid rgba(var(--ahr),.45);padding-bottom:3px}
 .ch-keep:hover{color:var(--text)}
 .ch-add:focus-visible,.ch-keep:focus-visible,.am-btn:focus-visible{outline:1px solid var(--accent-hi);outline-offset:5px}
 /* attachments: pictures sit as a small contact sheet, other files as a list */
@@ -143,7 +149,7 @@ a{color:inherit}
 .ch-pics a:hover img{transform:scale(1.04)}
 .ch-docs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .ch-doc{display:inline-flex;align-items:baseline;gap:10px;color:var(--text);text-decoration:none;font-size:16px;border-bottom:1px solid rgba(235,229,217,.25);padding-bottom:2px;max-width:100%}
-.ch-doc:hover{color:var(--accent-hi);border-bottom-color:rgba(201,101,92,.5)}
+.ch-doc:hover{color:var(--accent-hi);border-bottom-color:rgba(var(--ahr),.5)}
 .ch-doc .k{flex:none;font:600 11px/1 var(--latin);letter-spacing:.12em;color:var(--accent-hi)}
 .ch-doc .f{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch-doc .z{flex:none;font-size:13px;color:var(--muted)}
@@ -167,7 +173,7 @@ a{color:inherit}
 .ch-chips{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 .ch-chip{all:unset;cursor:pointer;padding:6px 13px;border:1px solid var(--line);border-radius:999px;font-size:14px;line-height:1;color:var(--muted);transition:color .2s,border-color .2s,background-color .2s}
 .ch-chip:hover{color:var(--text)}
-.ch-chip[aria-pressed="true"]{color:var(--text);border-color:rgba(201,101,92,.7);background:rgba(201,101,92,.1)}
+.ch-chip[aria-pressed="true"]{color:var(--text);border-color:rgba(var(--ahr),.7);background:rgba(var(--ahr),.1)}
 .ch-chip:focus-visible{outline:1px solid var(--accent-hi);outline-offset:3px}
 .ch-gh{margin:34px 0 2px}.ch-gh:first-child{margin-top:0}
 .ch-gh h3{margin:0;font:italic 500 22px/1 var(--latin);letter-spacing:.02em;color:var(--accent-hi)}
@@ -189,6 +195,100 @@ a{color:inherit}
 .ch-form select:focus{outline:none;border-color:var(--accent-hi)}
 .ch-form textarea.short{min-height:96px}.ch-form textarea.tall{min-height:300px;line-height:1.9}
 @media (max-width:620px){.ch-grid{grid-template-columns:1fr}.ch-f.gap{display:none}}
+/* the Commons: a gallery. Each writer who shares hangs as a framed plate on one long wall; choosing one carries its picture into the book */
+.commons{max-width:1180px;margin:0 auto;padding:4vh clamp(34px,7vw,110px) 10vh}
+.commons:not(.reading){max-width:none;padding:clamp(36px,7vh,80px) 0 10vh}
+.cm-head{text-align:center;padding:0 clamp(24px,6vw,80px)}
+.cm-head h2{margin:0;font:500 clamp(60px,min(9vw,13vh),136px)/.9 var(--latin);letter-spacing:.05em}
+.cm-head h2:focus{outline:none}
+.cm-head .rule{max-width:360px;margin:clamp(26px,4vh,40px) auto clamp(18px,3vh,26px)}
+.cm-lede{margin:0 auto;max-width:36em;text-align:center;font:italic 400 clamp(17px,1.4vw,20px)/1.6 var(--latin);color:var(--muted)}
+.cm-wall{display:flex;gap:clamp(48px,6vw,104px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(214,201,171,.25) transparent;
+  justify-content:safe center;align-items:flex-start;margin-top:clamp(30px,5vh,60px);padding:24px max(clamp(24px,7vw,120px),calc(50vw - 640px)) 36px}
+.cm-wall::-webkit-scrollbar{height:6px}.cm-wall::-webkit-scrollbar-thumb{background:rgba(214,201,171,.22);border-radius:3px}
+.cm-work{flex:none;width:clamp(200px,min(17vw,calc((100svh - 400px)*.52)),280px);scroll-snap-align:center;animation:cmHang .9s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--k)*90ms + 150ms)}
+@keyframes cmHang{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.cm-work>button{all:unset;display:block;width:100%;cursor:pointer}
+.cm-work .frame{transition:transform .6s cubic-bezier(.16,1,.3,1),box-shadow .6s cubic-bezier(.16,1,.3,1)}
+.cm-work .frame img{aspect-ratio:506/888;object-fit:cover;object-position:50% 100%;filter:brightness(.86) saturate(.92);transition:filter .6s}
+.cm-work>button:hover .frame,.cm-work>button:focus-visible .frame{transform:translateY(-8px);box-shadow:0 0 0 1px var(--line),0 44px 60px -26px rgba(0,0,0,.9)}
+.cm-work>button:hover img,.cm-work>button:focus-visible img{filter:none}
+.cm-work>button:focus-visible{outline:none}.cm-work>button:focus-visible .frame{outline:1px solid var(--accent-hi);outline-offset:8px}
+.cm-work .ribbon{right:18%}
+.cm-label{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline;margin-top:clamp(30px,4vh,40px);padding-top:14px;border-top:1px solid var(--line)}
+.cm-label .num{font:italic 500 18px/1 var(--latin);color:var(--accent-hi)}
+.cm-label .nm{font:500 21px/1.3 var(--kr);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-label .pt{grid-column:2;margin-top:6px;font:italic 400 15px/1.45 var(--latin);color:var(--muted)}
+.cm-work.ghost .frame{background:none;box-shadow:none;border:1px dashed rgba(214,201,171,.32)}
+.cm-work.ghost .frame::before{display:none}
+.cm-work.ghost .blank{display:grid;place-items:center;aspect-ratio:506/888;font:italic 400 19px/1.4 var(--latin);color:var(--muted);text-align:center;padding:0 12%}
+.cm-work.ghost>button:hover .frame{border-color:rgba(var(--ahr),.6);box-shadow:none}
+.cm-none{margin-top:20px}
+.cm-out{text-align:center;margin-top:40px}.cm-out .ch-keep{margin-top:18px}
+.commons:not(.reading) .back{display:table;margin:36px auto 0}
+::view-transition-group(cmart){animation-duration:.7s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+.cm-pics{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:6px 0 18px}
+.cm-pic{position:relative;cursor:pointer}
+.cm-pic input,.cm-tone input{position:absolute;opacity:0;pointer-events:none}
+.cm-pic img{display:block;width:100%;aspect-ratio:506/888;object-fit:cover;object-position:50% 100%;filter:brightness(.7) saturate(.85);outline:1px solid var(--line);outline-offset:2px;transition:filter .3s,outline-color .3s}
+.cm-pic:hover img{filter:none}
+.cm-pic input:checked+img{filter:none;outline:1px solid var(--accent-hi);outline-offset:3px}
+.cm-pic input:focus-visible+img{outline:2px solid var(--accent-hi);outline-offset:4px}
+.cm-tones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin-top:6px}
+.cm-tone{position:relative;display:flex;align-items:center;gap:12px;padding:7px 0;font-size:16px;cursor:pointer;color:var(--muted)}
+.cm-tone .sw{flex:none;width:34px;height:18px;border-radius:2px}
+.cm-tone:hover{color:var(--text)}
+.cm-tone input:checked~span:last-child{color:var(--text)}
+.cm-tone input:checked+.sw{outline:1px solid var(--text);outline-offset:3px}
+.cm-tone input:focus-visible+.sw{outline:2px solid var(--accent-hi);outline-offset:3px}
+@media (max-width:520px){.cm-pics{grid-template-columns:repeat(4,1fr)}.cm-tones{grid-template-columns:1fr}}
+.cm-share{margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+.cm-share summary{cursor:pointer;list-style:none;font:italic 500 20px/1 var(--latin);color:var(--accent-hi);letter-spacing:.02em}
+.cm-share summary::-webkit-details-marker{display:none}
+.cm-share summary::after{content:"";display:inline-block;width:7px;height:7px;margin-left:12px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-4px) rotate(45deg);transition:transform .3s}
+.cm-share[open] summary::after{transform:translateY(0) rotate(-135deg)}
+.cm-share summary:focus-visible{outline:1px solid var(--accent-hi);outline-offset:6px}
+.cm-share>div{padding-top:14px}
+.cm-opt{display:flex;align-items:center;gap:12px;padding:7px 0;font-size:17px;cursor:pointer}
+.cm-opt input{appearance:none;-webkit-appearance:none;flex:none;width:18px;height:18px;margin:0;border:1px solid rgba(235,229,217,.45);border-radius:2px;display:grid;place-items:center;cursor:pointer;transition:background-color .2s,border-color .2s}
+.cm-opt input:checked{background:var(--accent);border-color:var(--accent-hi)}
+.cm-opt input:checked::after{content:"";width:5px;height:9px;border:solid var(--text);border-width:0 1.5px 1.5px 0;transform:translateY(-1px) rotate(45deg)}
+.cm-opt input:focus-visible{outline:1px solid var(--accent-hi);outline-offset:3px}
+.cm-main{font-size:18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.cm-parts{padding-top:8px}
+.cm-hint{margin:4px 0 8px;font-size:14px;color:var(--muted)}
+/* a book taken down: its title page, then its parts */
+.commons.reading .cm-top{display:none}
+#cmBook{animation:cmIn .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes cmIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.cm-cover{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:clamp(36px,6vw,96px);align-items:center;min-height:calc(100svh - 260px)}
+.cm-cover .frame{justify-self:end;width:min(100%,300px);align-self:start;position:sticky;top:clamp(60px,12vh,120px)}
+.cm-cover .frame img{aspect-ratio:506/888;object-fit:cover;object-position:50% 100%}
+.cm-cover h1{margin:22px 0 0;font:500 clamp(52px,6.6vw,92px)/.92 var(--latin);letter-spacing:.06em}
+.cm-cover .owner{font-family:var(--kr);font-style:normal}
+.cm-cover .page{max-width:470px}
+.cm-cover .note{margin-top:18px;font-size:14px;color:var(--muted)}
+.cm-part{max-width:820px}
+.cm-part .num{display:block;font:italic 500 clamp(36px,4vw,52px)/1 var(--latin);color:var(--accent-hi)}
+.cm-part h2{margin:16px 0 0;font:500 clamp(38px,4.4vw,60px)/1 var(--latin);letter-spacing:.04em}
+.cm-part .whose{margin:12px 0 0;color:var(--muted);font-size:16px}
+.cm-part .rule{margin:28px 0 8px;max-width:320px}
+.cm-part .ch-leaf h5{margin:0;font:500 22px/1.25 var(--kr);color:var(--text)}
+.cm-part .ch-sum{margin:22px 0 22px}
+.cm-al,.cm-vols{border-top:0;margin-top:14px;padding-top:4px}
+.cm-vols li b{width:2.2em}
+.cm-al li b{width:auto;min-width:4.6em;white-space:nowrap}
+.cm-bars{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;height:110px;align-items:end;margin-bottom:10px}
+.cm-bars i{display:block;height:max(2px,var(--h));background:rgba(var(--ahr),.55);border-radius:1px 1px 0 0}
+.cm-bars i.now{background:var(--accent-hi)}
+.cm-bars-k{display:flex;justify-content:space-between;font:400 13px/1 var(--latin);color:var(--muted);margin-bottom:26px}
+.commons .back{display:inline-block;margin-top:44px}
+@media (max-width:860px){.cm-cover{grid-template-columns:1fr}.cm-cover .frame{justify-self:start;width:min(70%,240px);position:static}}
+@media (prefers-reduced-motion:reduce){.cm-work,#cmBook{animation:none}.cm-work .frame{transition:none}}
+.ch-priv{display:inline-block;margin-left:10px;font:italic 500 14px/1 var(--latin);color:var(--accent-hi);letter-spacing:.02em}
+.ch-check{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--muted);cursor:pointer}
+.ch-check input{width:16px;height:16px;accent-color:var(--accent)}
+@media (max-width:860px){.cm-home{grid-template-columns:1fr}}
 .ch-st{min-height:1.4em;margin:14px 0 0;font-size:14px;color:var(--muted)}
 
 /* the almanac: this year, day by day; today marked, the days behind us gone a little quiet */
@@ -219,7 +319,7 @@ a{color:inherit}
 
 /* one month, opened out: each day a square of its own, and the owner's notes beside it */
 .al-mo h3 a{color:inherit;text-decoration:none;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
-.al-mo h3 a:hover,.al-mo h3 a:focus-visible{color:var(--accent-hi);border-bottom-color:rgba(201,101,92,.5)}
+.al-mo h3 a:hover,.al-mo h3 a:focus-visible{color:var(--accent-hi);border-bottom-color:rgba(var(--ahr),.5)}
 .al-g a.has{text-decoration:underline;text-decoration-color:var(--accent-hi);text-decoration-thickness:1px;text-underline-offset:4px}
 .am-head{display:flex;align-items:center;gap:18px;margin:clamp(30px,5vh,46px) 0 22px}
 .am-head h3{margin:0;font:500 clamp(34px,3.6vw,48px)/1 var(--latin);letter-spacing:.03em}
@@ -240,7 +340,7 @@ a{color:inherit}
 .am-day.past .n{color:rgba(235,229,217,.38)}
 .am-day.now .n{display:inline-grid;place-items:center;width:28px;height:28px;margin:-4px 0 0 -5px;border-radius:50%;background:var(--accent)}
 .am-day .t{font-size:14px;line-height:1.35;color:var(--text);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;white-space:pre-line}
-.am-day.sel{background:rgba(201,101,92,.09);box-shadow:inset 0 0 0 1px rgba(201,101,92,.55)}
+.am-day.sel{background:rgba(var(--ahr),.09);box-shadow:inset 0 0 0 1px rgba(var(--ahr),.55)}
 .am-side h4{margin:0;font:500 26px/1.15 var(--latin)}
 .am-side .wd{display:block;margin-top:4px;font:italic 400 18px/1 var(--latin);color:var(--muted)}
 .am-side textarea{display:block;box-sizing:border-box;width:100%;min-height:150px;margin-top:18px;padding:12px 14px;resize:vertical;
@@ -250,7 +350,7 @@ a{color:inherit}
 .am-row{display:flex;align-items:center;gap:14px;margin-top:10px;min-height:24px;font-size:15px;color:var(--muted)}
 .am-btn{all:unset;cursor:pointer;font:italic 500 17px/1 var(--latin);color:var(--muted);border-bottom:1px solid rgba(154,149,140,.4);padding-bottom:2px}
 .am-btn:hover{color:var(--text)}
-.am-open{display:inline-block;margin-top:20px;font:italic 500 18px/1 var(--latin);color:var(--accent-hi);text-decoration:none;border-bottom:1px solid rgba(201,101,92,.45);padding-bottom:3px}
+.am-open{display:inline-block;margin-top:20px;font:italic 500 18px/1 var(--latin);color:var(--accent-hi);text-decoration:none;border-bottom:1px solid rgba(var(--ahr),.45);padding-bottom:3px}
 .am-list{list-style:none;margin:30px 0 0;padding:20px 0 0;border-top:1px solid var(--line)}
 .am-list h5{margin:0 0 10px;font:italic 500 18px/1 var(--latin);color:var(--muted)}
 .am-list li{display:flex;gap:14px;padding:5px 0;font-size:16px;line-height:1.4}
@@ -324,7 +424,7 @@ a{color:inherit}
 <body>
 <div class="grain" id="grain" aria-hidden="true"></div>
 <div class="tool" aria-hidden="true"></div>
-<nav class="bar" aria-label="Menu"><a class="mark" href="#">Ex Libris</a><a href="#welcome">Welcome</a></nav>
+<nav class="bar" aria-label="Menu"><a class="mark" href="#">Ex Libris</a><a href="#omnium" id="navCommons" hidden>Omnium</a><a href="#welcome">Welcome</a><button type="button" class="acct" id="acct" hidden></button></nav>
 
 <div id="cover">
   <main class="title">
@@ -376,6 +476,18 @@ a{color:inherit}
   </div>
 </main>
 
+<main class="commons" id="commonsPage" hidden>
+  <div class="cm-hall" id="cmHall">
+    <header class="cm-head"><h2 id="cmTitle" tabindex="-1">Omnium</h2><div class="rule" aria-hidden="true"><i></i></div>
+      <p class="cm-lede">The library of everyone here. Each book holds only what its writer chose to share.</p></header>
+    <div class="cm-wall" id="cmShelves" role="list" aria-label="Books in Omnium"></div>
+    <p class="cm-lede cm-none" id="cmEmpty" hidden>No one has hung a book here yet. Yours can be the first.</p>
+    <div class="cm-out" id="cmOut" hidden><p class="cm-lede">Sign in to walk the gallery and to hang your own book in it.</p><button type="button" class="ch-keep" id="cmSignIn">Sign in with Google</button></div>
+  </div>
+  <div id="cmBook" hidden></div>
+  <a class="back" id="cmBack" href="#">Back to the contents</a>
+</main>
+
 <main class="about" id="about" hidden>
   <article class="card" aria-labelledby="aboutTitle">
     <header class="iv-head">
@@ -388,7 +500,7 @@ a{color:inherit}
       <li><b>Almanac</b><span>올해를 한눈에 보는 달력이에요. 달 이름을 누르면 그 달이 열려 날마다 할 일을 적을 수 있고, 날짜를 누르면 그날의 Book of Hours가 열려요.</span></li>
       <li><b>Book of Hours</b><span>매일 쓰는 플래너예요. 서가의 한 권은 내가 정한 기간이에요. New Volume으로 새 권을 만들고, For today로 오늘을 바로 펼쳐요. 화살표나 방향키로 넘겨요.</span></li>
       <li><b>장 안에 쓰기</b><span>장마다 이름에 맞는 기록장이 있어요. Curricular은 과목별 기록, Extracurricular은 동아리·대회·프로그램, Reading Log는 읽는 책, Exercise Log는 운동, Nocturne은 밤에 쓰는 일기예요. Edit로 고치고 Remove로 지워요.</span></li>
-      <li><b>저장</b><span>Claude 안에서 쓴 내용은 계정에 저장돼 다른 기기에서도 이어져요. 그 밖의 곳에서는 쓴 브라우저에만 남아요.</span></li>
+      <li><b>저장</b><span>오른쪽 위 Sign in으로 구글 계정에 로그인하면, 쓴 내용이 내 계정에만 저장돼 다른 기기에서도 이어져요. 로그인하지 않으면 지금 쓰는 브라우저에만 남아요. 같은 컴퓨터를 여럿이 쓰면 다 쓴 뒤 Sign out을 눌러 주세요. Omnium에서 동의하면 고른 장만 다른 사람들과 나눌 수 있고, Only me로 표시한 글은 빠져요.</span></li>
       <li><b>목차 고치기</b><span>주인은 표지의 Index를 눌러 장 이름을 바꾸고, 순서를 옮기고, 새 장을 더할 수 있어요.</span></li>
     </ol>
   </article>
@@ -412,7 +524,7 @@ const PLATES={'Reading Log':['lilies','Water lilies on still water, a painting b
 /* each chapter's leaves, kept on this device and, inside Claude, with the account */
 const CH_KEY='chapters_v1';let chData={},chT=0,chName='',chEditing=null;
 try{const r=JSON.parse(localStorage.getItem(CH_KEY)||'null');if(r){chData=r.v||{};chT=+r.t||0}}catch(e){}
-function chSave(){chT=Date.now();try{localStorage.setItem(CH_KEY,JSON.stringify({v:chData,t:chT}))}catch(e){}
+function chSave(){if(typeof commonsSoon==='function')commonsSoon();chT=Date.now();try{localStorage.setItem(CH_KEY,JSON.stringify({v:chData,t:chT}))}catch(e){}
   if(alCol)alCol.doc(CH_KEY).set({v:JSON.stringify(chData),t:chT}).catch(()=>{})}
 const roman=n=>{let r='';for(const[v,s]of[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){r+=s;n-=v}return r};
 const josa=name=>{const c=name.charCodeAt(name.length-1)-0xAC00;return c>=0&&c<11172&&c%28?'은':'는'};
@@ -470,11 +582,13 @@ const alEl=document.getElementById('alPage');
 /* what the owner has set down for each day: kept in this browser and, inside Claude, in the owner's own corner of the page's store */
 const AL_KEY='almanac_v1';let alData={},alT=0,alCol=null;
 try{const r=JSON.parse(localStorage.getItem(AL_KEY)||'null');if(r){alData=r.v||{};alT=+r.t||0}}catch(e){}
-function alSave(){alT=Date.now();try{localStorage.setItem(AL_KEY,JSON.stringify({v:alData,t:alT}))}catch(e){}
+function alSave(){if(typeof commonsSoon==='function')commonsSoon();alT=Date.now();try{localStorage.setItem(AL_KEY,JSON.stringify({v:alData,t:alT}))}catch(e){}
   if(alCol)alCol.doc(AL_KEY).set({v:JSON.stringify(alData),t:alT}).catch(()=>{})}
 (async()=>{try{if(!window.claude||!claude.use)return;const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);const uid=u&&await u.id();if(!db||!uid)return;
   alCol=db.collection('data/users/'+uid);
-  alCol.onSnapshot(snap=>{snap.docChanges().forEach(ch=>{if(ch.type==='removed')return;const d=ch.doc.data();
+  alCol.onSnapshot(snap=>{if(!snap.metadata.fromCache&&!privReady){privReady=true;commonsSoon(300)}snap.docChanges().forEach(ch=>{if(ch.type==='removed')return;const d=ch.doc.data();
+    if(ch.doc.id===SH_KEY){if(!d||!(+d.t>shT))return;try{shareCfg=Object.assign({on:false,ch:{},almanac:false,hours:false,art:'',theme:''},JSON.parse(d.v));exlMine();shT=+d.t;localStorage.setItem('exl_'+SH_KEY,JSON.stringify({v:shareCfg,t:shT}))}catch(e){}cmRender();return}
+    if(ch.doc.id===HR_KEY){if(!d||!(+d.t>hrT))return;try{hrData=JSON.parse(d.v);hrT=+d.t;localStorage.setItem('exl_'+HR_KEY,JSON.stringify({v:hrData,t:hrT}))}catch(e){}if(shareCfg.hours)commonsSoon();return}
     if(ch.doc.id===CH_KEY){if(!d||!(+d.t>chT))return;try{chData=JSON.parse(d.v)||{};chT=+d.t;localStorage.setItem(CH_KEY,JSON.stringify({v:chData,t:chT}))}catch(e){}renderToc();if(!plate.hidden&&chEditing===null)renderCh();return}
     if(ch.doc.id!==AL_KEY||!d||!(+d.t>alT))return;
     try{alData=JSON.parse(d.v)||{};alT=+d.t;localStorage.setItem(AL_KEY,JSON.stringify({v:alData,t:alT}))}catch(e){}
@@ -616,6 +730,7 @@ function chField(fd,val,list){const w=document.createElement(fd.t==='gap'?'div':
 function chForm(e){const name=chName,tk=chType(name),T=CH_TYPES[tk]||CH_GENERIC,f=document.createElement('form');f.className='ch-form ch-form-'+(tk||'plain');
   const list=chData[name]||[],grid=document.createElement('div');grid.className='ch-grid';const ins={};
   T.fields.forEach(fd=>{const[w,i]=chField(fd,e?e[fd.k]:null,list);if(i)ins[fd.k]=i;grid.append(w)});f.append(grid);
+  let privBox=null;if(SHARE_ON){const l=document.createElement('label');l.className='ch-check';privBox=document.createElement('input');privBox.type='checkbox';privBox.checked=!!(e&&e.priv);const s2=document.createElement('span');s2.textContent='Only me · keep this out of Omnium';l.append(privBox,s2);f.append(l)}
   const row=document.createElement('div');row.className='am-row';const keep=document.createElement('button');keep.type='submit';keep.className='ch-keep';keep.textContent=e?'Keep the changes':T.keep;
   const orig=e&&e.files?e.files.map(x=>x.id):[],att=e&&e.files?e.files.slice():[],added=[];
   const leave=()=>{chDrop(added);chEditing=null;renderCh(e?e.id:'add')};
@@ -643,21 +758,25 @@ function chForm(e){const name=chName,tk=chType(name),T=CH_TYPES[tk]||CH_GENERIC,
     chDrop(orig.filter(id=>!att.some(x=>x.id===id)));
     const all=chData[name]||(chData[name]=[]),tgt=e||{id:Date.now().toString(36),d:Date.now()};
     T.fields.forEach(fd=>{if(!ins[fd.k])return;if(v[fd.k])tgt[fd.k]=v[fd.k];else delete tgt[fd.k]});
+    if(privBox&&privBox.checked)tgt.priv='1';else delete tgt.priv;
     if(att.length)tgt.files=att;else delete tgt.files;if(lk.length)tgt.links=lk;else delete tgt.links;
     if(e)e.u=Date.now();else all.push(tgt);
     chSave();chEditing=null;chSt.textContent='Kept.';renderCh(tgt.id);renderToc()});
   f.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();leave()}});
   requestAnimationFrame(()=>{const first=grid.querySelector('input,select,textarea');if(first)first.focus()});return f}
-function chLeaf(e,tk,lvl){const li=document.createElement('li');li.className='ch-leaf'+(tk==='exerciselog'?' ch-compact':'');li.dataset.id=e.id;
-  if(chEditing===e.id){li.append(chForm(e));return li}
-  let head='',meta='';
-  if(tk==='curricular'){head=e.title||e.kind||'Untitled';meta=[e.kind,fDay(e.date)].filter(Boolean).join(' · ')}
+function chHM(e,tk){let head='',meta='';
+  if(tk==='curricular'){head=e.title||e.kind||'Untitled';meta=[e.title?e.kind:'',fDay(e.date)].filter(Boolean).join(' · ')}
   else if(tk==='extracurricular'){head=e.title||e.kind||'Untitled';meta=[e.role,e.from?fMon(e.from)+' – '+(e.to?fMon(e.to):'present'):''].filter(Boolean).join(' · ')}
   else if(tk==='readinglog'){head=e.title||'Untitled';meta=[e.author,e.from?'Started '+fDay(e.from):'',e.to?'Finished '+fDay(e.to):''].filter(Boolean).join(' · ')}
   else if(tk==='exerciselog'){head=e.activity||e.title||'Session';meta=[fDay(dateOf(e)),e.min?e.min+' min':'',e.km?e.km+' km':''].filter(Boolean).join(' · ')}
   else if(tk==='nocturne'){head=fNight(dateOf(e));meta=e.title||''}
   else{head=e.title||'Untitled';meta=chDate(e.d)}
+  return[head,meta]}
+function chLeaf(e,tk,lvl){const li=document.createElement('li');li.className='ch-leaf'+(tk==='exerciselog'?' ch-compact':'');li.dataset.id=e.id;
+  if(chEditing===e.id){li.append(chForm(e));return li}
+  const[head,meta]=chHM(e,tk);
   const h=document.createElement(lvl);h.textContent=head;const m=document.createElement('p');m.className='ch-meta';m.textContent=meta;m.hidden=!meta;
+  if(e.priv&&SHARE_ON){const o=document.createElement('span');o.className='ch-priv';o.textContent='Only me';h.append(o)}
   const p=document.createElement('p');p.className='ch-body';p.textContent=e.body||'';p.hidden=!e.body;
   const row=document.createElement('div');row.className='am-row';const lab=head;
   row.append(chB('Edit','am-btn',()=>{chEditing=e.id;chSt.textContent='';renderCh()},`Edit ${lab}`),
@@ -691,8 +810,130 @@ function renderCh(focusId){const name=chName,tk=chType(name),T=CH_TYPES[tk]||CH_
   if(chEditing==='new')chNew.replaceChildren(chForm(null));
   else{const a=chB('','ch-add',()=>{chEditing='new';chSt.textContent='';renderCh()});a.innerHTML='<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>';a.append(T.add);chNew.replaceChildren(a)}
   if(focusId==='add')chNew.querySelector('.ch-add').focus();else if(focusId){const b=chList.querySelector(`[data-id="${focusId}"] .am-btn`);if(b)b.focus()}}
+/* the Commons: with each person's consent, the parts of their book they choose, readable by everyone signed in.
+   What is shared is a copy kept at commons/<their id>; their own records stay private at data/users/<their id>. */
+const SHARE_ON=!!(window.exlAccount&&exlAccount.enabled);
+const SH_KEY='share_v1',HR_KEY='hours_v1';let shareCfg={on:false,ch:{},almanac:false,hours:false,art:'',theme:''},shT=0,hrData=null,hrT=0,myUid=null,myName='',privReady=false,cmDb=null,cmPeople={},cmSel='';
+try{const r=JSON.parse(localStorage.getItem('exl_'+SH_KEY)||'null');if(r){shareCfg=Object.assign(shareCfg,r.v||{});shT=+r.t||0}}catch(e){}
+try{const r=JSON.parse(localStorage.getItem('exl_'+HR_KEY)||'null');if(r){hrData=r.v;hrT=+r.t||0}}catch(e){}
+function shSave(){shT=Date.now();try{localStorage.setItem('exl_'+SH_KEY,JSON.stringify({v:shareCfg,t:shT}))}catch(e){}if(alCol)alCol.doc(SH_KEY).set({v:JSON.stringify(shareCfg),t:shT}).catch(()=>{});commonsSoon(0)}
+let cmTimer=0;function commonsSoon(ms){if(!SHARE_ON)return;clearTimeout(cmTimer);cmTimer=setTimeout(commonsPublish,ms==null?1500:ms)}
+async function commonsPublish(){if(!cmDb||!myUid||!privReady)return;const ref=cmDb.collection('commons').doc(myUid);
+  try{if(!shareCfg.on){if(cmPeople[myUid])await ref.delete();return}
+    const chapters={},order=[];TOC.filter(o=>!o.href).forEach(({name})=>{if(!shareCfg.ch[name])return;order.push(name);
+      chapters[name]=(chData[name]||[]).filter(e=>!e.priv).map(e=>{const c={...e};delete c.files;delete c.priv;return c})});
+    const doc={name:myName||'Someone',t:Date.now(),art:shareCfg.art||'',theme:shareCfg.theme||'',order,chapters:JSON.stringify(chapters),almanac:shareCfg.almanac?JSON.stringify(alData):'',hours:shareCfg.hours&&hrData?JSON.stringify(hrData):''};
+    await ref.set(doc)}catch(e){console.warn('commons',e)}}
+/* the settings: one consent, then each part */
+const cmEl=document.getElementById('commonsPage');
+function cmSettings(){const box=document.getElementById('cmMine');if(!box)return;box.replaceChildren();if(!myUid){return}
+  const mk=(label,checked,fn,cls)=>{const l=document.createElement('label');l.className='cm-opt'+(cls?' '+cls:'');const i=document.createElement('input');i.type='checkbox';i.checked=!!checked;i.addEventListener('change',()=>fn(i.checked));const s=document.createElement('span');s.textContent=label;l.append(i,s);return[l,i]};
+  const [main]=mk('Hang my book in Omnium',shareCfg.on,v=>{if(v&&!confirm('Your name and the parts you tick below will be readable by everyone signed in to this site. Leaves marked Only me stay out. Go ahead?')){cmSettings();return}shareCfg.on=v;shSave();cmSettings()},'cm-main');
+  box.append(main);const sub=document.createElement('div');sub.className='cm-parts';sub.hidden=!shareCfg.on;
+  const h=document.createElement('p');h.className='cm-hint';h.textContent='Choose what Omnium may see. Leaves you mark Only me stay out.';sub.append(h);
+  TOC.filter(o=>!o.href).forEach(({name})=>{const n=(chData[name]||[]).filter(e=>!e.priv).length;const[l]=mk(name+(n?` · ${n}`:''),shareCfg.ch[name],v=>{shareCfg.ch[name]=v;shSave()});sub.append(l)});
+  const[a]=mk('Almanac · days you set down',shareCfg.almanac,v=>{shareCfg.almanac=v;shSave()});const[b]=mk('Book of Hours · study time only',shareCfg.hours,v=>{shareCfg.hours=v;shSave()});sub.append(a,b);
+  if(shareCfg.hours&&!hrData){const p=document.createElement('p');p.className='cm-hint';p.textContent='Open the Book of Hours once while signed in to count your study time.';sub.append(p)}
+  box.append(sub)}
+const hm=m=>{m=Math.round(+m||0);return Math.floor(m/60)+'h '+pad2(m%60)+'m'};
+/* the shelf */
+const SP_C=['#5a1f1c','#233528','#1f2a3a','#3b2a1e','#2b2523','#4a3320','#2e2433','#1d2c2a'],ARTS=[['lily-drawing.webp','A lily stem drawn in white line on black'],['lilies.webp','Water lilies on still water, a painting by Monet'],['cypress.webp','A cypress tree against the sea and hills'],['cyanotype.webp','White grasses printed on deep blue, a cyanotype'],['almond.jpg','Almond blossom against a blue sky, a painting by Van Gogh'],['dust-motes.jpg','Sunlight falling through a window into an empty room, a painting by Hammershøi'],['moonrise.jpg','Three figures on a rock watching the moon rise over the sea, a painting by Friedrich'],['turf.jpg','A clump of meadow grasses and dandelions, a watercolour by Dürer'],['nocturne.jpg','Fireworks falling through the night, a painting by Whistler'],['plum.jpg','A plum tree in blossom at Kameido, a woodblock print by Hiroshige'],['birch.jpg','Birch trunks on a forest floor of leaves, a painting by Klimt'],['red-fuji.jpg','Mount Fuji red in the morning under a mackerel sky, a woodblock print by Hokusai']];
+/* my own look: the chosen colours on every page, the chosen picture on my title page */
+const exlT=k=>window.exlTheme?exlTheme(k||'burgundy'):null;
+function exlMine(){if(!SHARE_ON)return;exlT(shareCfg.theme);const a=ARTS.find(x=>x[0]===shareCfg.art),im=document.querySelector('#cover .title .frame img');
+  if(im){if(a){im.src='art/'+a[0];im.alt=a[1]}else{im.src='art/lily-drawing.webp';im.alt='A lily stem drawn in white line on black'}}}
+function cmLook(box){box.replaceChildren();
+  const h1=document.createElement('p');h1.className='cm-hint';h1.textContent='Your picture hangs in Omnium and on your own title page.';box.append(h1);
+  const g=document.createElement('div');g.className='cm-pics';g.setAttribute('role','radiogroup');g.setAttribute('aria-label','Picture');const cur=cmArt(myUid)[0];
+  ARTS.forEach(([f,alt])=>{const l=document.createElement('label');l.className='cm-pic';const i=document.createElement('input');i.type='radio';i.name='cmPic';i.value=f;i.checked=f===cur;
+    const im=document.createElement('img');im.src='art/'+f;im.alt=alt;im.loading='lazy';l.append(i,im);
+    i.addEventListener('change',()=>{shareCfg.art=f;shSave();exlMine();const ci=document.querySelector('.cm-cover .frame img');if(ci){ci.src='art/'+f;ci.alt=alt}});g.append(l)});box.append(g);
+  const h2=document.createElement('p');h2.className='cm-hint';h2.textContent='Colours for your pages and your book.';box.append(h2);
+  const c=document.createElement('div');c.className='cm-tones';c.setAttribute('role','radiogroup');c.setAttribute('aria-label','Colours');const ct=shareCfg.theme||'burgundy';
+  Object.entries(window.EXL_THEMES||{}).forEach(([k,t])=>{const l=document.createElement('label');l.className='cm-tone';const i=document.createElement('input');i.type='radio';i.name='cmTone';i.value=k;i.checked=k===ct;
+    const sw=document.createElement('span');sw.className='sw';sw.style.background=`linear-gradient(90deg,${t.bg2} 0 50%,${t.accent} 50% 100%)`;sw.style.boxShadow=`inset 0 0 0 1px ${t.hi}55`;
+    const nm=document.createElement('span');nm.textContent=t.name;l.append(i,sw,nm);i.addEventListener('change',()=>{shareCfg.theme=k;shSave();exlMine()});c.append(l)});box.append(c)}
+/* each writer keeps one picture; two writers share one only once all twelve are taken */
+function cmArt(uid){const pick=uid===myUid?shareCfg.art:(cmPeople[uid]&&cmPeople[uid].art);const pf=ARTS.find(a=>a[0]===pick);if(pf)return pf;const ids=[...new Set([...Object.keys(cmPeople),myUid,uid].filter(Boolean))].sort(),used=new Map();let mine=0;
+  for(const id of ids){let i=hsh(id)%ARTS.length;for(let t=0;t<ARTS.length&&[...used.values()].includes(i)&&used.size<ARTS.length;t++)i=(i+1)%ARTS.length;used.set(id,i);if(id===uid)mine=i}return ARTS[mine]}
+const hsh=t=>{let h=2166136261;for(const c of String(t))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const cmParts=p=>{let ch={};try{ch=JSON.parse(p.chapters||'{}')}catch(e){}const out=(p.order||[]).map(n=>({key:n,name:n,count:(ch[n]||[]).length,items:ch[n]||[]}));
+  if(p.almanac)out.push({key:'Almanac',name:'Almanac',al:1});if(p.hours)out.push({key:'Book of Hours',name:'Book of Hours',hr:1});return out};
+const cmPpl=()=>Object.entries(cmPeople).sort((a,b)=>(a[0]===myUid?-1:b[0]===myUid?1:(a[1].name||'').localeCompare(b[1].name||'','ko')));
+function cmShelf(){const box=document.getElementById('cmShelves');box.replaceChildren();const ppl=cmPpl(),slots=ppl.slice();
+  document.getElementById('cmEmpty').hidden=!cmLoaded||ppl.length>0;
+  if(myUid&&!cmPeople[myUid])slots.push([myUid,null]);
+  slots.forEach(([uid,p],k)=>{const fig=document.createElement('div');fig.className='cm-work';fig.setAttribute('role','listitem');fig.style.setProperty('--k',k);{const th=(window.EXL_THEMES||{})[(uid===myUid?shareCfg.theme:p&&p.theme)||'burgundy'];if(th){fig.style.setProperty('--accent-hi',th.hi);fig.style.setProperty('--ribbon',th.ribbon)}}
+    const b=document.createElement('button');b.type='button';const fr=document.createElement('figure');fr.className='frame';const lab=document.createElement('div');lab.className='cm-label';
+    if(!p){fig.classList.add('ghost');const bl=document.createElement('span');bl.className='blank';bl.textContent='Hang your book here';fr.append(bl);
+      lab.innerHTML='<span class="num">+</span><span class="nm"></span><span class="pt">Choose what others may see</span>';lab.querySelector('.nm').textContent=myName||'You';b.setAttribute('aria-label','Hang your book in Omnium')}
+    else{const art=cmArt(uid),img=document.createElement('img');img.src='art/'+art[0];img.alt='';img.width=506;img.height=906;img.loading='lazy';fr.append(img);
+      if(uid===myUid){const rb=document.createElement('div');rb.className='ribbon';rb.setAttribute('aria-hidden','true');fr.prepend(rb)}
+      const parts=cmParts(p);lab.innerHTML='<span class="num"></span><span class="nm"></span><span class="pt"></span>';lab.querySelector('.num').textContent=roman(k+1);
+      lab.querySelector('.nm').textContent=(p.name||'Someone');lab.querySelector('.pt').textContent=parts.length?parts.map(x=>x.name).join(' · '):'Nothing shared yet';
+      b.setAttribute('aria-label',(p.name||'Someone')+(uid===myUid?', your book':'')+'. '+(parts.map(x=>x.name).join(', ')||'Nothing shared yet'))}
+    b.onclick=()=>cmOpen(uid,b.querySelector('img'));b.append(fr,lab);fig.append(b);box.append(fig)})}
+/* choosing a plate carries it into the book's title page */
+function cmOpen(uid,img){const h='#omnium/'+encodeURIComponent(uid);
+  if(!img||!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches){location.hash=h;return}
+  img.style.viewTransitionName='cmart';let ci=null;
+  const t=document.startViewTransition(()=>{img.style.viewTransitionName='';history.pushState(null,'',h);route();ci=document.querySelector('.cm-cover .frame img');if(ci)ci.style.viewTransitionName='cmart'});
+  t.ready.catch(()=>{});t.finished.catch(()=>{}).finally(()=>{if(ci)ci.style.viewTransitionName=''})}
+function cmLeaves(items,tk){const ul=document.createElement('ol');ul.className='ch-list ch-t-'+(tk||'plain');
+  items.slice().sort((a,b)=>dateOf(b).localeCompare(dateOf(a))||b.d-a.d).forEach(e=>{const li=document.createElement('li');li.className='ch-leaf'+(tk==='exerciselog'?' ch-compact':'');const[hd,mt]=chHM(e,tk);
+    const hh=document.createElement('h5');hh.textContent=hd;const m=document.createElement('p');m.className='ch-meta';m.textContent=(tk==='curricular'&&e.subject?e.subject+' · ':'')+(tk==='extracurricular'&&e.kind?e.kind+' · ':'')+(tk==='readinglog'&&e.status?e.status+' · ':'')+mt;m.hidden=!m.textContent;
+    const b=document.createElement('p');b.className='ch-body';b.textContent=e.body||'';b.hidden=!e.body;li.append(hh,m,b);if(e.links&&e.links.length)li.append(chLinkView(e.links));ul.append(li)});return ul}
+let cmShareOpen=false,cmLoaded=false,cmLookOpen=false;
+function cmBook(uid,partKey){const v=document.getElementById('cmBook'),mine=uid===myUid,shared=!!cmPeople[uid],p=cmPeople[uid]||(mine?{name:myName,t:0,order:[]}:null);v.replaceChildren();
+  if(!p){const n=document.createElement('p');n.className='ch-empty';n.textContent='This book is no longer in Omnium.';v.append(n);return}
+  const nm=p.name||'Someone',parts=cmParts(p),pi=parts.findIndex(x=>x.key===partKey);
+  if(pi<0){/* its title page, set like the owner's own */
+    const art=cmArt(uid),w=document.createElement('div');w.className='cm-cover';
+    w.innerHTML='<figure class="frame"><div class="ribbon" aria-hidden="true"></div><img width="506" height="906"></figure><div class="page"><p class="over"></p><h1>Ex Libris</h1><p class="owner"></p><div class="rule" aria-hidden="true"><i></i></div><nav><h2 class="toc-h">Index</h2><ol class="toc"></ol></nav><p class="note"></p></div>';
+    w.querySelector('.over').textContent=mine?'Your book':'From Omnium';if(!mine)w.querySelector('.ribbon').remove();const img=w.querySelector('img');img.src='art/'+art[0];img.alt=art[1];w.querySelector('.owner').textContent=nm;w.querySelector('nav').setAttribute('aria-label',nm+'’s index');
+    const ol=w.querySelector('.toc');parts.forEach((x,i)=>{const li=document.createElement('li'),a=document.createElement('a');a.className='it';a.href='#omnium/'+encodeURIComponent(uid)+'/'+encodeURIComponent(x.key);
+      a.innerHTML='<span class="num"></span><span class="nm"></span><span class="dots" aria-hidden="true"></span><span class="pg"></span>';a.querySelector('.num').textContent=roman(i+1);a.querySelector('.nm').textContent=x.name;
+      a.querySelector('.pg').textContent=x.al||x.hr?'·':x.count||'—';if(!x.al&&!x.hr&&!x.count)a.dataset.empty='';li.append(a);ol.append(li)});
+    if(!parts.length){const e=document.createElement('li');e.className='ch-empty';e.textContent='Nothing shared yet.';ol.append(e)}
+    w.querySelector('.note').textContent=shared?'Last written '+fDay(isoOf(new Date(p.t||Date.now()))):'Not in Omnium yet.';
+    if(mine){const lk=document.createElement('details');lk.className='cm-share';lk.open=cmLookOpen;lk.innerHTML='<summary>Picture and colours</summary><div class="cm-look"></div>';lk.addEventListener('toggle',()=>{cmLookOpen=lk.open});w.querySelector('.page').append(lk);cmLook(lk.querySelector('.cm-look'))}
+    if(mine){if(!shared)w.querySelector('nav').hidden=true;const d=document.createElement('details');d.className='cm-share';d.open=!shared||cmShareOpen;
+      d.innerHTML='<summary>What Omnium sees</summary><div id="cmMine"></div>';d.addEventListener('toggle',()=>{cmShareOpen=d.open});w.querySelector('.page').append(d)}
+    v.append(w);if(mine)cmSettings();return}
+  const x=parts[pi],w=document.createElement('div');w.className='cm-part';
+  w.innerHTML='<span class="num"></span><h2 tabindex="-1" class="cm-name"></h2><p class="whose"></p><div class="rule" aria-hidden="true"><i></i></div>';
+  w.querySelector('.num').textContent=roman(pi+1);w.querySelector('h2').textContent=x.name;w.querySelector('.whose').textContent='from '+nm+'’s book';
+  if(x.al){let al={};try{al=JSON.parse(p.almanac)}catch(e){}const t0=todayISO(),ks=Object.keys(al).filter(k=>k>=t0).sort().slice(0,60);
+    if(!ks.length){const e=document.createElement('p');e.className='ch-empty';e.textContent='Nothing set down for the days ahead.';w.append(e)}
+    else{const ul=document.createElement('ul');ul.className='am-list cm-al';ks.forEach(k=>{const li=document.createElement('li'),b=document.createElement('b'),s2=document.createElement('span');b.textContent=fDay(k).replace(/ \d{4}$/,'');s2.textContent=al[k];li.append(b,s2);ul.append(li)});w.append(ul)}}
+  else if(x.hr){let hr={};try{hr=JSON.parse(p.hours)}catch(e){}const days=hr.days||{},d=new Date(),mon=isoOf(new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7)),mk=todayISO().slice(0,7);
+    const sum=f=>Object.entries(days).filter(([k])=>f(k)).reduce((a,[,m])=>a+m,0);
+    const f=document.createElement('div');f.className='ch-sum';[[hm(sum(k=>k>=mon)),'this week'],[hm(sum(k=>k.startsWith(mk))),'this month']].forEach(([n,l])=>{const s2=document.createElement('span'),b=document.createElement('b');b.textContent=n;s2.append(b,' '+l);f.append(s2)});w.append(f);
+    const strip=document.createElement('div');strip.className='cm-bars';strip.setAttribute('role','img');const last=[];for(let i=13;i>=0;i--){const k=isoOf(new Date(d.getFullYear(),d.getMonth(),d.getDate()-i));last.push([k,days[k]||0])}
+    const mx=Math.max(60,...last.map(q=>q[1]));strip.setAttribute('aria-label','Study time over the last two weeks: '+last.map(([k,m])=>fDay(k).replace(/ \d{4}$/,'')+' '+hm(m)).join(', '));
+    last.forEach(([k,m])=>{const c=document.createElement('i');c.style.setProperty('--h',(m/mx*100).toFixed(1)+'%');c.title=fDay(k)+' · '+hm(m);if(k===todayISO())c.className='now';strip.append(c)});w.append(strip);
+    const kk=document.createElement('div');kk.className='cm-bars-k';kk.setAttribute('aria-hidden','true');kk.innerHTML='<span></span><span>today</span>';kk.firstChild.textContent=fDay(last[0][0]).replace(/ \d{4}$/,'');w.append(kk);
+    if((hr.vols||[]).length){const ul=document.createElement('ul');ul.className='am-list cm-vols';hr.vols.forEach((q,i)=>{const li=document.createElement('li'),b=document.createElement('b'),s2=document.createElement('span');b.textContent=roman(i+1);s2.textContent=`${q.title||'Untitled'} · ${fDay(q.start)} – ${fDay(q.end)} · ${hm(q.min)}`;li.append(b,s2);ul.append(li)});w.append(ul)}}
+  else{if(!x.items.length){const e=document.createElement('p');e.className='ch-empty';e.textContent='Nothing here yet.';w.append(e)}else w.append(cmLeaves(x.items,chType(x.name)))}
+  v.append(w)}
+let cmPartKey='';
+function cmRender(){if(!cmEl||cmEl.hidden){exlT(shareCfg.theme);return}const signed=!!myUid,open=signed&&!!cmSel;exlT(open&&cmSel!==myUid&&cmPeople[cmSel]?cmPeople[cmSel].theme:shareCfg.theme);cmEl.classList.toggle('reading',open);
+  document.getElementById('cmOut').hidden=signed;document.getElementById('cmHall').hidden=open;document.getElementById('cmBook').hidden=!open;if(open)cmBook(cmSel,cmPartKey);else cmShelf()}
+async function commonsInit(){if(!SHARE_ON)return;exlMine();document.getElementById('navCommons').hidden=false;
+  try{const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!u)return cmRender();myUid=await u.id();myName=u.name?await u.name():'';cmDb=db;
+    db.collection('commons').onSnapshot(snap=>{if(!snap.metadata.fromCache)cmLoaded=true;snap.docChanges().forEach(ch=>{if(ch.type==='removed')delete cmPeople[ch.doc.id];else cmPeople[ch.doc.id]=ch.doc.data()});
+      const ae=document.activeElement;if(!(ae&&cmEl.contains(ae)&&ae.type==='checkbox'))cmRender()},()=>{});
+    cmRender()}catch(e){console.warn(e)}}
+commonsInit();
+
+document.getElementById('cmSignIn').addEventListener('click',()=>window.exlAccount&&exlAccount.signIn());
 const route=()=>{const h=location.hash,a=h==='#about'||h==='#welcome';if(!a&&owlRun)owlRun.stop();let pn=h.startsWith('#p/')?decodeURIComponent(h.slice(3)):'';const pi=TOC.findIndex(o=>o.name===pn);if(pi<0||TOC[pi].href)pn='';
-  const al=h==='#almanac'||h.startsWith('#almanac/');alMonth=al?h.slice(9):'';cover.hidden=a||!!pn||al;about.hidden=!a;plate.hidden=!pn;alEl.hidden=!al;
+  const al=h==='#almanac'||h.startsWith('#almanac/');alMonth=al?h.slice(9):'';const cm=SHARE_ON&&(h==='#omnium'||h.startsWith('#omnium/'));if(!cm&&SHARE_ON)exlT(shareCfg.theme);cover.hidden=a||!!pn||al||cm;about.hidden=!a;plate.hidden=!pn;alEl.hidden=!al;cmEl.hidden=!cm;
+  if(cm){const rest=h.length>8?h.slice(8).split('/'):[];cmSel=rest[0]?decodeURIComponent(rest[0]):'';cmPartKey=rest[1]?decodeURIComponent(rest[1]):'';
+    const back=document.getElementById('cmBack');back.href=cmPartKey?'#omnium/'+rest[0]:cmSel?'#omnium':'#';back.textContent=cmPartKey?'Back to the index':cmSel?'Back to the gallery':'Back to the contents';
+    const sameBook=cmEl.dataset.book===cmSel&&cmEl.dataset.part===cmPartKey;cmEl.dataset.book=cmSel;cmEl.dataset.part=cmPartKey;cmRender();
+    const who=cmSel&&cmPeople[cmSel]?(cmPeople[cmSel].name||'Someone'):'';document.title=(cmPartKey?cmPartKey+' · ':'')+(who?who+' · ':'')+'Omnium · Ex Libris';
+    if(!sameBook)window.scrollTo(0,0);const ft=cmPartKey?document.querySelector('.cm-part h2'):cmSel?document.querySelector('.cm-cover h1'):document.getElementById('cmTitle');if(ft){if(!ft.hasAttribute('tabindex'))ft.tabIndex=-1;ft.focus({preventScroll:true})}return}
   if(al){buildAlmanac(alMonth);document.title=(alMonth?MN[+alMonth.slice(5)-1]+' · ':'')+'Almanac · Ex Libris';document.getElementById(alMonth?'amTitle':'alTitle').focus({preventScroll:true});requestAnimationFrame(()=>window.scrollTo(0,0));return}
   if(pn){const pl=PLATES[pn],img=document.getElementById('plateImg');plate.classList.toggle('bare',!pl);if(pl){img.src='art/'+pl[0]+'.webp';img.alt=pl[1]}else{img.removeAttribute('src');img.alt=''}
     chName=pn;chEditing=null;chFilter='';document.getElementById('chSt').textContent='';renderCh();
@@ -742,7 +983,7 @@ function owlPost(){
   end.onfinish=finish;
 }
 addEventListener('hashchange',route);route();
-addEventListener('keydown',e=>{if(e.key==='Escape'&&(location.hash==='#about'||location.hash==='#welcome'||location.hash.startsWith('#almanac')||location.hash.startsWith('#p/')))location.hash=''});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&(location.hash==='#about'||location.hash==='#welcome'||location.hash.startsWith('#almanac')||location.hash.startsWith('#p/')||location.hash.startsWith('#omnium')))location.hash=location.hash.startsWith('#omnium/')?location.hash.replace(/\/[^/]*$/,''):''});
 </script>
 </body>
 </html>

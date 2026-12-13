@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>/* on a computer screen the site reads best a size down, like browser zoom at 90% */@media (min-width:900px){html{zoom:.9}}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><script src="exl-auth.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>/* on a computer screen the site reads best a size down, like browser zoom at 90% */@media (min-width:900px){html{zoom:.9}}</style></head><body>
 <title>Book of Hours · Ex Libris</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%233b3c40'/><path d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1198,7 +1198,7 @@
     for(const k of keys){
       if(sync.running>=4) break;
       if(sync.inflight[k]){ sync.again[k]=1; delete sync.queue[k]; continue; }
-      delete sync.queue[k]; syncPush(k);
+      delete sync.queue[k]; syncPush(k); hoursSoon();
     }
     syncShow();
   }
@@ -1301,6 +1301,19 @@
              : st==="error" ? (sync.failCode==="quota_exceeded" ? "저장 공간이 가득 찼어요" : "일부 내용을 클라우드에 못 올렸어요. 이 기기엔 저장돼 있어요")
              : st==="waiting" ? "아직 클라우드에 연결되지 않았어요. 이 기기엔 저장되고, 연결되면 올라가요" : "";
   }
+  // Commons용: 날짜별·권별 공부 시간 합계만 따로 저장한다 (플래너 내용은 그대로 비공개)
+  let hoursTimer=0, hoursLast="";
+  function hoursSoon(){ clearTimeout(hoursTimer); hoursTimer=setTimeout(pushHours,4000); }
+  async function pushHours(){
+    if(!sync.col) return;
+    try{
+      const vols=loadShelf().map(b=>({title:b.title||"",start:b.start,end:b.end,min:bookStats(b).total}));
+      const days={}; const t=todayStr();
+      for(let i=0;i<120;i++){ const k=addDays(t,-i); const m=bookStats({start:k,end:k}).total; if(m) days[k]=m; }
+      const v=JSON.stringify({vols,days}); if(v===hoursLast) return; hoursLast=v;
+      await sync.col.doc("hours_v1").set({v,t:Date.now()});
+    }catch(e){}
+  }
   async function initSync(){
     if(!window.claude || typeof window.claude.use!=="function") return; // 파일로 연 경우
     sync.state="connecting"; syncShow();
@@ -1312,7 +1325,7 @@
     sync.state="on";
     const loadTimer=setTimeout(()=>{ if(!sync.confirmed){ sync.state="waiting"; syncShow(); } },10000);
     sync.col.onSnapshot(snap=>{
-      if(!snap.metadata.fromCache && !sync.confirmed){ sync.confirmed=true; clearTimeout(loadTimer); sync.state="on"; }
+      if(!snap.metadata.fromCache && !sync.confirmed){ sync.confirmed=true; hoursSoon(); clearTimeout(loadTimer); sync.state="on"; }
       syncOnSnapshot(snap); syncShow();
     }, err=>{ clearTimeout(loadTimer); sync.state="error"; sync.failed=true; sync.failCode=err&&err.code; syncShow(); });
     syncShow();
