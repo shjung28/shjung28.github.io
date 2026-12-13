@@ -1180,8 +1180,8 @@
     if(!empty(s.labels)||!empty(s.rowLines)||!empty(s.labelSize)||!empty(s.labelAlign)) return false;
     if(s.ttStart!=null && s.ttStart!==6) return false;
     if(s.ttRows!=null && s.ttRows!==24) return false;
-    const def=["기타","영어","수학"];
-    return (s.tasks||[]).every((t,i)=>!t || (!(t.name&&String(t.name).trim()) && !t.done && ((t.cat||"")===(def[i]||""))));
+    const def=["기타","영어","수학"], def2=["HAFS","KL","ENG"];
+    return (s.tasks||[]).every((t,i)=>!t || (!(t.name&&String(t.name).trim()) && !t.done && ((t.cat||"")===(def[i]||"") || (t.cat||"")===(def2[i]||""))));
   }
   function syncable(k){ return typeof k==="string" && k.indexOf("planner_v2_")===0 && k!=="planner_v2_diag"; }
   function saveSyncMeta(){ try{ window.localStorage.setItem(SYNC_META_KEY, JSON.stringify(syncMeta)); }catch(e){} }
@@ -1363,9 +1363,15 @@
   const DOW_EN=["SUN","MON","TUE","WED","THU","FRI","SAT"];
   function fmtDate(ds){ if(!ds) return ""; const p=ds.split("-"); return p[0]+"."+p[1]+"."+p[2]+" ("+DOW_EN[new Date(ds+"T00:00:00").getDay()]+")"; }
   const DEFAULT_CATS=[
-    {name:"기타", color:"#9aa0a6"},
-    {name:"영어", color:"#f28ba0"},
-    {name:"수학", color:"#7ec8e3"},
+    {name:"HAFS", color:"#34406e", nobg:true},
+    {name:"KL", color:"#e6d28e", nobg:true},
+    {name:"ENG", color:"#d49a92", nobg:true},
+    {name:"BIO1", color:"#a8c4a0", nobg:true},
+    {name:"ALG", color:"#9aa3cc", nobg:true},
+    {name:"CAL1", color:"#8b78b4", nobg:true},
+    {name:"PHY1", color:"#93b4cf", nobg:true},
+    {name:"CHE1", color:"#d3a988", nobg:true},
+    {name:"ETC", color:"#aaa59c", nobg:true},
   ];
 
   let cats=loadCats();
@@ -1384,7 +1390,7 @@
   function saveCats(){lsSet(CATS_KEY,JSON.stringify(cats));}
   function padTasks(t){t=Array.isArray(t)?t.slice():[]; while(t.length<SLOTS) t.push({cat:"",name:"",done:0}); return t;}
   function blankState(){
-    const tasks=[{cat:"기타",name:"",done:0},{cat:"영어",name:"",done:0},{cat:"수학",name:"",done:0}];
+    const tasks=[{cat:"HAFS",name:"",done:0},{cat:"KL",name:"",done:0},{cat:"ENG",name:"",done:0}];
     return {dday:"", comment:"", memo:"", totalTime:"", tasks:padTasks(tasks), mins:{}, labels:{}, rowLines:{}};
   }
   function loadState(date){try{const raw=lsGet(LS_PREFIX+date); if(raw){ const s=decodeState(raw); if(!s.labels) s.labels={}; s.tasks=padTasks(s.tasks); return s; }}catch(e){} return blankState();}
@@ -1409,10 +1415,24 @@
     return "hsl("+Math.round(h*360)+","+Math.round(Math.min(.75,s*1.15)*100)+"%,"+Math.round(Math.min(l,.36)*100)+"%)";
   }
   function isWhite(c){ return !c || /^#f{3}(f{3})?$/i.test(c) || c.toLowerCase()==="white"; }
+  // 글씨가 바탕에 묻히면(대비 부족) 같은 색조로 진하게/밝게 옮겨 읽히게 한다
+  function rgbOf(c){ const m=/^hsl\((\d+),(\d+)%,(\d+)%\)$/.exec(c||""); if(m){ const h=m[1]/360,s=m[2]/100,l=m[3]/100; const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return l-a*Math.max(-1,Math.min(k-3,9-k,1));}; return [f(0),f(8),f(4)]; } const x=toHex(c); return [1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255); }
+  function lumOf(c){ return rgbOf(c).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0); }
+  function contrastOf(a,b){ const x=lumOf(a),y=lumOf(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
+  function readable(fg,bg){
+    try{ if(contrastOf(fg,bg)>=(isWhite(fg)?1.6:2.4)) return fg;
+      const [r,g,b]=rgbOf(fg),mx=Math.max(r,g,b),mn=Math.min(r,g,b); let h=0,s=0,l=(mx+mn)/2;
+      if(mx!==mn){ const d=mx-mn; s=l>.5?d/(2-mx-mn):d/(mx+mn); h=mx===r?((g-b)/d+(g<b?6:0)):mx===g?((b-r)/d+2):((r-g)/d+4); h/=6; }
+      const dark=lumOf(bg)>.25, H=Math.round(h*360), S=Math.round(Math.min(.8,s)*100);
+      for(let L=Math.round(l*100);L>=0&&L<=100;L+=dark?-3:3){ const c="hsl("+H+","+S+"%,"+L+"%)"; if(contrastOf(c,bg)>=3.6) return c; }
+      return dark?"#1a1a1a":"#ffffff"; }catch(e){ return fg; }
+  }
+  const PAPER="#e9ebee";
   function tagColors(cat){
     if(!cat) return {bg:"#ccc", fg:"#fff"};
-    if(cat.nobg) return {bg:"transparent", fg: isWhite(cat.tc) ? inkOf(cat.color) : cat.tc};
-    return {bg:deepenColor(cat.color), fg:cat.tc||"#fff"};
+    if(cat.nobg) return {bg:"transparent", fg: isWhite(cat.tc) ? inkOf(cat.color) : readable(cat.tc,PAPER)};
+    const bg=deepenColor(cat.color);
+    return {bg, fg:readable(cat.tc||"#fff",bg)};
   }
   function mark(d){return d===1?"✓":(d===2?"△":(d===3?"✕":""));} // used in weekly text summary
   const MARK_SVG={
@@ -1912,6 +1932,8 @@
   function genPalette(){ const arr=[], C=15, R=15; for(let r=0;r<R;r++){ for(let c=0;c<C;c++){ if(c===0){ arr.push(hslHex(0,0,Math.round(100-(r/(R-1))*100))); } else { const h=Math.round((c-1)/(C-1)*360); let l=92-(r/(R-1))*74; let s=66; const yb=Math.exp(-Math.pow((h-56)/24,2)); s=Math.round(s+yb*26); l=Math.round(Math.min(95,l+yb*11)); arr.push(hslHex(h,s,l)); } } } return arr; }
   function buildPalette(){
     const g=document.getElementById("paletteGrid"); if(!g||g.childElementCount) return;
+    // 맨 윗줄: 차분하게 맞춘 기본 과목 색
+    DEFAULT_CATS.map(c=>c.color).concat(Array(6).fill("")).forEach(col=>{ const s=document.createElement("div"); s.className="pal-sw"; if(!col){ s.style.visibility="hidden"; g.appendChild(s); return; } s.style.background=col; s.title=col; s.onclick=()=>applyPaletteColor(col); g.appendChild(s); });
     genPalette().forEach(col=>{
       const s=document.createElement("div"); s.className="pal-sw"; s.style.background=col; s.title=col;
       s.onclick=()=>applyPaletteColor(col);
@@ -2403,7 +2425,7 @@
       const col=cat?cat.color:"#8a8f98";
       card.style.setProperty("--tk", col);
       card.innerHTML='<div class="tk-head"><span class="st-cat-tag"></span><span class="tk-meta">'+items.length+'개'+(past.length?' · 완료 '+pct+'%':'')+'</span></div><div class="tk-prog"><i style="width:'+pct+'%"></i></div><div class="tk-list"></div>';
-      const tag=card.querySelector(".st-cat-tag"); tag.textContent=k; if(cat&&cat.nobg){ tag.style.background="transparent"; tag.style.color=isWhite(cat.tc)?"#ebe5d9":cat.tc; tag.style.boxShadow="inset 0 -1px 0 "+col; } else { tag.style.background=col; tag.style.color=(cat&&cat.tc)?cat.tc:"#fff"; }
+      const tag=card.querySelector(".st-cat-tag"); tag.textContent=k; if(cat&&cat.nobg){ tag.style.background="transparent"; tag.style.color=isWhite(cat.tc)?"#ebe5d9":readable(cat.tc,"#1c1b19"); tag.style.boxShadow="inset 0 -1px 0 "+col; } else { tag.style.background=col; tag.style.color=readable((cat&&cat.tc)?cat.tc:"#fff",col); }
       const list=card.querySelector(".tk-list");
       const LIMIT=6;
       items.forEach((it,i)=>{
