@@ -17,7 +17,7 @@
   --accent:#ebe5d9;
   --wine:#8f2b2b;
   --wine-hi:#c9655c;
-  --lat:"Cormorant Garamond","Noto Serif KR",serif;
+  --lat:"Cormorant Garamond","Ex KR",serif;
 }
 html{background:var(--bg)}
 body{
@@ -105,7 +105,7 @@ body.vols-on{overflow:hidden}
 .vol-cover:focus-visible{outline:1px solid #c9655c;outline-offset:6px}
 .vol-num{font:italic 500 clamp(34px,4vw,46px)/1 var(--lat);color:#c9655c}
 .vol-line{width:34%;height:1px;background:rgba(235,229,217,.32)}
-.vol-title{font:500 16px/1.35 "Noto Serif KR",serif;color:#ebe5d9;word-break:keep-all}
+.vol-title{font:500 16px/1.35 "Ex KR",serif;color:#ebe5d9;word-break:keep-all}
 .vol-dates{font:400 13px/1 var(--lat);letter-spacing:.04em;color:#9a958c;white-space:nowrap}
 .vol-stat{font-size:11px;color:#8a857c;margin-top:6px}
 .vol-rib{position:absolute;bottom:-12%;right:22%;width:7%;aspect-ratio:1/4.3;pointer-events:none;z-index:1;
@@ -241,7 +241,7 @@ body,body *{font-variant-numeric:lining-nums}
 .bookhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;max-width:1040px;margin:0 auto 18px;padding:0 4px;color:var(--ink2)}
 .bookhead[hidden]{display:none}
 .bh-num{font:italic 500 26px/1 var(--lat);color:var(--wine-hi)}
-.bh-title{font:500 19px/1.2 "Noto Serif KR",serif;color:var(--ink)}
+.bh-title{font:500 19px/1.2 "Ex KR",serif;color:var(--ink)}
 .bh-dates{font:400 15px/1 var(--lat);letter-spacing:.05em;color:var(--ink3)}
 .bh-spacer{flex:1}
 .bh-pos{font:400 15px/1 var(--lat);letter-spacing:.05em;color:var(--ink2);min-width:4.5em;text-align:center}
