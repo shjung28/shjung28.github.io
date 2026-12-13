@@ -102,6 +102,9 @@ window.exlTheme = function (key, el) {
     } else {
       el.textContent = "Sign in"; el.title = "Sign in with Google to keep your records on every device";
       el.onclick = () => window.exlAccount.signIn();
+      /* no one is signed in: the cover is nobody's yet, so it invites rather than naming the site's maker */
+      const o = document.querySelector("#cover .owner");
+      if (o) { const b = document.createElement("button"); b.type = "button"; b.className = "owner-in"; b.textContent = "Sign in to begin your book"; b.onclick = () => window.exlAccount.signIn(); o.replaceChildren(b); }
     }
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paint); else paint();

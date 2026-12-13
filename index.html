@@ -5,11 +5,11 @@
 <script src="exl-auth.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ex Libris</title>
-<meta name="description" content="Ex Libris, Latin for ‘from the library of’. A private library where JSH shelves what they read, make and think, one volume at a time.">
+<meta name="description" content="Ex Libris, Latin for ‘from the library of’. A private library for what you read, make and think, one volume at a time.">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ex Libris">
-<meta property="og:description" content="Ex Libris, Latin for ‘from the library of’. A private library where JSH shelves what they read, make and think, one volume at a time.">
+<meta property="og:description" content="Ex Libris, Latin for ‘from the library of’. A private library for what you read, make and think, one volume at a time.">
 <meta property="og:locale" content="en_GB">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23151515'/%3E%3Crect x='5' y='5' width='22' height='22' fill='none' stroke='%23ebe5d9' stroke-width='1.5'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-style='italic' font-size='16' text-anchor='middle' fill='%23c9655c'%3EE%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -62,7 +62,7 @@ a{color:inherit}
 .page{max-width:470px}
 .over{margin:0;font:500 13px/1 var(--latin);letter-spacing:.42em;text-transform:uppercase;color:var(--muted)}
 .title h1{margin:22px 0 0;font:500 clamp(56px,7.4vw,104px)/.92 var(--latin);letter-spacing:.06em}
-.owner{margin:10px 0 0;font:italic 400 clamp(26px,2.6vw,34px)/1.2 var(--latin);color:var(--accent-hi)}
+.owner{min-height:1.2em;margin:10px 0 0;font:italic 400 clamp(26px,2.6vw,34px)/1.2 var(--latin);color:var(--accent-hi)}
 .rule{display:flex;align-items:center;gap:12px;margin:34px 0 26px;color:var(--muted)}
 .rule::before,.rule::after{content:"";flex:1;height:1px;background:currentColor;opacity:.5}
 .rule i{width:7px;height:7px;transform:rotate(45deg);border:1px solid currentColor}
@@ -227,6 +227,27 @@ a{color:inherit}
 .cm-out{text-align:center;margin-top:40px}.cm-out .ch-keep{margin-top:18px}
 .commons:not(.reading) .back{display:table;margin:36px auto 0}
 ::view-transition-group(cmart){animation-duration:.7s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+.owner-in{all:unset;cursor:pointer;font:inherit;color:var(--accent-hi);border-bottom:1px solid rgba(var(--ahr),.45);transition:border-color .3s}
+.owner-in:hover{border-bottom-color:var(--accent-hi)}
+.owner-in:focus-visible{outline:1px solid var(--accent-hi);outline-offset:6px}
+/* the first sign-in: a book is begun before anything else */
+.fr{position:fixed;inset:0;z-index:45;overflow-y:auto;background:radial-gradient(ellipse 90% 60svh at 50% 30svh,var(--bg-2) 0%,var(--bg) 75%) no-repeat,var(--bg);transition:background-color .6s;animation:frIn .8s cubic-bezier(.16,1,.3,1) both}
+@keyframes frIn{from{opacity:0}to{opacity:1}}
+.fr.out{animation:frOut .55s cubic-bezier(.7,0,.84,0) both}
+@keyframes frOut{to{opacity:0;transform:scale(1.015)}}
+.fr-in{max-width:1180px;margin:0 auto;min-height:100%;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(36px,6vw,96px);align-items:start;padding:clamp(48px,9vh,110px) clamp(28px,6vw,96px) 9vh}
+.fr .frame{position:sticky;top:clamp(48px,9vh,110px);justify-self:end;width:min(100%,280px);margin:0}
+.fr .frame img{aspect-ratio:506/888;object-fit:cover;object-position:50% 100%}
+.fr .fr-name{margin:clamp(30px,4vh,44px) 0 0;text-align:center;font:italic 400 clamp(24px,2.4vw,30px)/1.2 var(--latin);color:var(--accent-hi);min-height:1.2em}
+.fr h2{margin:0;font:500 clamp(46px,5.6vw,80px)/.95 var(--latin);letter-spacing:.03em}
+.fr h2:focus{outline:none}
+.fr .fr-lede{margin:18px 0 0;max-width:34em;font:400 17px/1.75 var(--kr);color:var(--muted)}
+.fr .rule{max-width:320px;margin:28px 0 24px}
+.fr-go{all:unset;box-sizing:border-box;display:inline-block;margin-top:34px;padding:15px 38px 16px;cursor:pointer;font:italic 500 22px/1 var(--latin);letter-spacing:.02em;color:var(--text);background:rgba(var(--ahr),.14);border:1px solid rgba(var(--ahr),.7);transition:background-color .3s,border-color .3s}
+.fr-go:hover{background:rgba(var(--ahr),.26);border-color:var(--accent-hi)}
+.fr-go:focus-visible{outline:1px solid var(--accent-hi);outline-offset:5px}
+@media (max-width:860px){.fr-in{grid-template-columns:1fr}.fr .frame{position:relative;top:auto;justify-self:start;width:min(52%,200px)}.fr .fr-name{text-align:left;margin-top:16px}}
+@media (prefers-reduced-motion:reduce){.fr,.fr.out{animation:none}}
 .cm-namef{display:grid;gap:8px;margin:6px 0 22px}
 .cm-namef>span:first-child{font-size:15px;color:var(--muted);letter-spacing:.02em}
 .cm-namef input{font:500 20px/1.3 var(--kr);color:var(--text);background:transparent;border:0;border-bottom:1px solid var(--line);padding:6px 0;caret-color:var(--accent-hi);border-radius:0}
@@ -288,7 +309,7 @@ a{color:inherit}
 .cm-bars i.now{background:var(--accent-hi)}
 .cm-bars-k{display:flex;justify-content:space-between;font:400 13px/1 var(--latin);color:var(--muted);margin-bottom:26px}
 .commons .back{display:inline-block;margin-top:44px}
-@media (max-width:860px){.cm-cover{grid-template-columns:1fr}.cm-cover .frame{justify-self:start;width:min(70%,240px);position:static}}
+@media (max-width:860px){.cm-cover{grid-template-columns:1fr}.cm-cover .frame{justify-self:start;width:min(70%,240px);position:relative;top:auto}}
 @media (prefers-reduced-motion:reduce){.cm-work,#cmBook{animation:none}.cm-work .frame{transition:none}}
 .ch-priv{display:inline-block;margin-left:10px;font:italic 500 14px/1 var(--latin);color:var(--accent-hi);letter-spacing:.02em}
 .ch-check{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--muted);cursor:pointer}
@@ -437,7 +458,7 @@ a{color:inherit}
     <div class="page">
       <p class="over">Liber primus · MMXXVI</p>
       <h1>Ex Libris</h1>
-      <p class="owner">JSH</p>
+      <p class="owner"></p>
       <div class="rule" aria-hidden="true"><i></i></div>
       <nav aria-labelledby="tocH">
         <h2 class="toc-h" id="tocH"><button class="toc-edit" id="tocEdit" type="button" disabled>Index</button></h2>
@@ -505,8 +526,8 @@ a{color:inherit}
       <li><b>Almanac</b><span>올해를 한눈에 보는 달력이에요. 달 이름을 누르면 그 달이 열려 날마다 할 일을 적을 수 있고, 날짜를 누르면 그날의 Book of Hours가 열려요.</span></li>
       <li><b>Book of Hours</b><span>매일 쓰는 플래너예요. 서가의 한 권은 내가 정한 기간이에요. New Volume으로 새 권을 만들고, For today로 오늘을 바로 펼쳐요. 화살표나 방향키로 넘겨요.</span></li>
       <li><b>장 안에 쓰기</b><span>장마다 이름에 맞는 기록장이 있어요. Curricular은 과목별 기록, Extracurricular은 동아리·대회·프로그램, Reading Log는 읽는 책, Exercise Log는 운동, Nocturne은 밤에 쓰는 일기예요. Edit로 고치고 Remove로 지워요.</span></li>
-      <li><b>저장</b><span>오른쪽 위 Sign in으로 구글 계정에 로그인하면, 쓴 내용이 내 계정에만 저장돼 다른 기기에서도 이어져요. 로그인하지 않으면 지금 쓰는 브라우저에만 남아요. 같은 컴퓨터를 여럿이 쓰면 다 쓴 뒤 Sign out을 눌러 주세요. Omnium에서 동의하면 고른 장만 다른 사람들과 나눌 수 있고, Only me로 표시한 글은 빠져요.</span></li>
-      <li><b>목차 고치기</b><span>주인은 표지의 Index를 눌러 장 이름을 바꾸고, 순서를 옮기고, 새 장을 더할 수 있어요.</span></li>
+      <li><b>저장</b><span>오른쪽 위 Sign in으로 구글 계정에 로그인하면, 쓴 내용이 내 계정에만 저장돼 다른 기기에서도 이어져요. 로그인하지 않으면 지금 쓰는 브라우저에만 남아요. 같은 컴퓨터를 여럿이 쓰면 다 쓴 뒤 Sign out을 눌러 주세요.</span></li>
+      <li><b>Omnium</b><span>로그인한 사람들의 책이 걸린 전시실이에요. 액자를 누르면 그 사람이 공개한 장만 볼 수 있어요. 리본 달린 내 책을 열면 Name, picture and colours에서 표지 이름·그림·색을, What Omnium sees에서 공개할 장을 고를 수 있어요. 글을 쓸 때 Only me에 체크한 글은 공개되지 않아요.</span></li>
     </ol>
   </article>
   <a class="back" href="#">Back to the contents</a>
@@ -591,8 +612,8 @@ function alSave(){if(typeof commonsSoon==='function')commonsSoon();alT=Date.now(
   if(alCol)alCol.doc(AL_KEY).set({v:JSON.stringify(alData),t:alT}).catch(()=>{})}
 (async()=>{try{if(!window.claude||!claude.use)return;const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);const uid=u&&await u.id();if(!db||!uid)return;
   alCol=db.collection('data/users/'+uid);
-  alCol.onSnapshot(snap=>{if(!snap.metadata.fromCache&&!privReady){privReady=true;commonsSoon(300)}snap.docChanges().forEach(ch=>{if(ch.type==='removed')return;const d=ch.doc.data();
-    if(ch.doc.id===SH_KEY){if(!d||!(+d.t>shT))return;try{shareCfg=Object.assign({on:false,ch:{},almanac:false,hours:false,art:'',theme:'',name:''},JSON.parse(d.v));exlMine();shT=+d.t;localStorage.setItem('exl_'+SH_KEY,JSON.stringify({v:shareCfg,t:shT}))}catch(e){}cmRender();return}
+  alCol.onSnapshot(snap=>{if(!snap.metadata.fromCache&&!privReady){privReady=true;commonsSoon(300);setTimeout(()=>typeof firstRun==='function'&&firstRun(),0)}snap.docChanges().forEach(ch=>{if(ch.type==='removed')return;const d=ch.doc.data();
+    if(ch.doc.id===SH_KEY){if(!d||!(+d.t>shT))return;try{shareCfg=Object.assign({on:false,ch:{},almanac:false,hours:false,art:'',theme:'',name:'',begun:0},JSON.parse(d.v));exlMine();shT=+d.t;localStorage.setItem('exl_'+SH_KEY,JSON.stringify({v:shareCfg,t:shT}))}catch(e){}cmRender();return}
     if(ch.doc.id===HR_KEY){if(!d||!(+d.t>hrT))return;try{hrData=JSON.parse(d.v);hrT=+d.t;localStorage.setItem('exl_'+HR_KEY,JSON.stringify({v:hrData,t:hrT}))}catch(e){}if(shareCfg.hours)commonsSoon();return}
     if(ch.doc.id===CH_KEY){if(!d||!(+d.t>chT))return;try{chData=JSON.parse(d.v)||{};chT=+d.t;localStorage.setItem(CH_KEY,JSON.stringify({v:chData,t:chT}))}catch(e){}renderToc();if(!plate.hidden&&chEditing===null)renderCh();return}
     if(ch.doc.id!==AL_KEY||!d||!(+d.t>alT))return;
@@ -818,7 +839,7 @@ function renderCh(focusId){const name=chName,tk=chType(name),T=CH_TYPES[tk]||CH_
 /* the Commons: with each person's consent, the parts of their book they choose, readable by everyone signed in.
    What is shared is a copy kept at commons/<their id>; their own records stay private at data/users/<their id>. */
 const SHARE_ON=!!(window.exlAccount&&exlAccount.enabled);
-const SH_KEY='share_v1',HR_KEY='hours_v1';let shareCfg={on:false,ch:{},almanac:false,hours:false,art:'',theme:'',name:''},shT=0,hrData=null,hrT=0,myUid=null,myName='',privReady=false,cmDb=null,cmPeople={},cmSel='';
+const SH_KEY='share_v1',HR_KEY='hours_v1';let shareCfg={on:false,ch:{},almanac:false,hours:false,art:'',theme:'',name:'',begun:0},shT=0,hrData=null,hrT=0,myUid=null,myName='',privReady=false,cmDb=null,cmPeople={},cmSel='';
 try{const r=JSON.parse(localStorage.getItem('exl_'+SH_KEY)||'null');if(r){shareCfg=Object.assign(shareCfg,r.v||{});shT=+r.t||0}}catch(e){}
 try{const r=JSON.parse(localStorage.getItem('exl_'+HR_KEY)||'null');if(r){hrData=r.v;hrT=+r.t||0}}catch(e){}
 function shSave(){shT=Date.now();try{localStorage.setItem('exl_'+SH_KEY,JSON.stringify({v:shareCfg,t:shT}))}catch(e){}if(alCol)alCol.doc(SH_KEY).set({v:JSON.stringify(shareCfg),t:shT}).catch(()=>{});commonsSoon(0)}
@@ -863,6 +884,17 @@ function cmLook(box){box.replaceChildren();
   Object.entries(window.EXL_THEMES||{}).forEach(([k,t])=>{const l=document.createElement('label');l.className='cm-tone';const i=document.createElement('input');i.type='radio';i.name='cmTone';i.value=k;i.checked=k===ct;
     const sw=document.createElement('span');sw.className='sw';sw.style.background=`linear-gradient(90deg,${t.bg2} 0 50%,${t.accent} 50% 100%)`;sw.style.boxShadow=`inset 0 0 0 1px ${t.hi}55`;
     const nm=document.createElement('span');nm.textContent=t.name;l.append(i,sw,nm);i.addEventListener('change',()=>{shareCfg.theme=k;shSave();exlMine()});c.append(l)});box.append(c)}
+function firstRun(){if(!SHARE_ON||!myUid||!cmDb||!privReady||shareCfg.begun||document.getElementById('firstRun'))return;
+  const fr=document.createElement('section');fr.className='fr';fr.id='firstRun';fr.setAttribute('role','dialog');fr.setAttribute('aria-modal','true');fr.setAttribute('aria-labelledby','frT');
+  fr.innerHTML='<div class="fr-in"><div><figure class="frame"><div class="ribbon" aria-hidden="true"></div><img width="506" height="906" alt=""></figure><p class="fr-name"></p></div><div><h2 id="frT" tabindex="-1">Begin your book</h2><p class="fr-lede">처음 오셨네요. 표지에 쓸 이름과 그림, 색을 골라 주세요. 지금 고른 건 나중에 Omnium에서 내 책을 열어 언제든 바꿀 수 있어요.</p><div class="rule" aria-hidden="true"><i></i></div><div class="cm-look"></div><button type="button" class="fr-go">Open my book</button></div></div>';
+  document.body.append(fr);document.documentElement.style.overflow='hidden';
+  const img=fr.querySelector('.frame img'),nm=fr.querySelector('.fr-name'),show=()=>{const a=cmArt(myUid);img.src='art/'+a[0];img.alt=a[1];const ni=fr.querySelector('.cm-namef input');nm.textContent=(ni&&ni.value.trim())||myName};
+  cmLook(fr.querySelector('.cm-look'));show();let t=0;const soon=()=>{clearTimeout(t);t=setTimeout(show,120)};fr.addEventListener('change',soon);fr.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{nm.textContent=(fr.querySelector('.cm-namef input').value.trim())||myName},60)});
+  const done=()=>{const i=fr.querySelector('.cm-namef input');if(i){const v=i.value.trim();shareCfg.name=v&&v!==myName?v:''}if(!shareCfg.art)shareCfg.art=cmArt(myUid)[0];shareCfg.begun=1;shSave();exlMine();document.documentElement.style.overflow='';
+    const end=()=>{fr.remove();location.hash='';const h=document.querySelector('#cover h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return end();fr.classList.add('out');setTimeout(end,520)};
+  fr.querySelector('.fr-go').onclick=done;fr.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();done()}});
+  fr.querySelector('h2').focus({preventScroll:true})}
 /* each writer keeps one picture; two writers share one only once all twelve are taken */
 function cmArt(uid){const pick=uid===myUid?shareCfg.art:(cmPeople[uid]&&cmPeople[uid].art);const pf=ARTS.find(a=>a[0]===pick);if(pf)return pf;const ids=[...new Set([...Object.keys(cmPeople),myUid,uid].filter(Boolean))].sort(),used=new Map();let mine=0;
   for(const id of ids){let i=hsh(id)%ARTS.length;for(let t=0;t<ARTS.length&&[...used.values()].includes(i)&&used.size<ARTS.length;t++)i=(i+1)%ARTS.length;used.set(id,i);if(id===uid)mine=i}return ARTS[mine]}
@@ -930,7 +962,7 @@ let cmPartKey='';
 function cmRender(){if(!cmEl||cmEl.hidden){exlT(shareCfg.theme);return}const signed=!!myUid,open=signed&&!!cmSel;exlT(open&&cmSel!==myUid&&cmPeople[cmSel]?cmPeople[cmSel].theme:shareCfg.theme);cmEl.classList.toggle('reading',open);
   document.getElementById('cmOut').hidden=signed;document.getElementById('cmHall').hidden=open;document.getElementById('cmBook').hidden=!open;if(open)cmBook(cmSel,cmPartKey);else cmShelf()}
 async function commonsInit(){if(!SHARE_ON)return;exlMine();document.getElementById('navCommons').hidden=false;
-  try{const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!u)return cmRender();myUid=await u.id();myName=u.name?await u.name():'';cmDb=db;exlMine();
+  try{const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!u)return cmRender();myUid=await u.id();myName=u.name?await u.name():'';cmDb=db;exlMine();firstRun();
     db.collection('commons').onSnapshot(snap=>{if(!snap.metadata.fromCache)cmLoaded=true;snap.docChanges().forEach(ch=>{if(ch.type==='removed')delete cmPeople[ch.doc.id];else cmPeople[ch.doc.id]=ch.doc.data()});
       const ae=document.activeElement;if(!(ae&&cmEl.contains(ae)&&ae.type==='checkbox'))cmRender()},()=>{});
     cmRender()}catch(e){console.warn(e)}}
