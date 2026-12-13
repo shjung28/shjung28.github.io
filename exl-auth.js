@@ -97,7 +97,8 @@ window.exlTheme = function (key, el) {
       const nm = F.user.displayName || (F.user.email || "").split("@")[0];
       el.textContent = "Sign out"; el.title = "Signed in as " + (F.user.email || nm);
       el.onclick = () => window.exlAccount.signOut();
-      const o = document.querySelector(".owner"); if (o && nm) o.textContent = nm;
+      let own = ""; try { const r = JSON.parse(localStorage.getItem("exl_share_v1") || "null"); own = (r && r.v && r.v.name || "").trim(); } catch (e) {}
+      const o = document.querySelector("#cover .owner") || document.querySelector(".owner"); if (o && (own || nm)) o.textContent = own || nm;
     } else {
       el.textContent = "Sign in"; el.title = "Sign in with Google to keep your records on every device";
       el.onclick = () => window.exlAccount.signIn();

@@ -227,6 +227,11 @@ a{color:inherit}
 .cm-out{text-align:center;margin-top:40px}.cm-out .ch-keep{margin-top:18px}
 .commons:not(.reading) .back{display:table;margin:36px auto 0}
 ::view-transition-group(cmart){animation-duration:.7s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+.cm-namef{display:grid;gap:8px;margin:6px 0 22px}
+.cm-namef>span:first-child{font-size:15px;color:var(--muted);letter-spacing:.02em}
+.cm-namef input{font:500 20px/1.3 var(--kr);color:var(--text);background:transparent;border:0;border-bottom:1px solid var(--line);padding:6px 0;caret-color:var(--accent-hi);border-radius:0}
+.cm-namef input:focus{outline:none;border-bottom-color:var(--accent-hi)}
+.cm-namef .cm-hint{margin:0}
 .cm-pics{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:6px 0 18px}
 .cm-pic{position:relative;cursor:pointer}
 .cm-pic input,.cm-tone input{position:absolute;opacity:0;pointer-events:none}
@@ -587,7 +592,7 @@ function alSave(){if(typeof commonsSoon==='function')commonsSoon();alT=Date.now(
 (async()=>{try{if(!window.claude||!claude.use)return;const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);const uid=u&&await u.id();if(!db||!uid)return;
   alCol=db.collection('data/users/'+uid);
   alCol.onSnapshot(snap=>{if(!snap.metadata.fromCache&&!privReady){privReady=true;commonsSoon(300)}snap.docChanges().forEach(ch=>{if(ch.type==='removed')return;const d=ch.doc.data();
-    if(ch.doc.id===SH_KEY){if(!d||!(+d.t>shT))return;try{shareCfg=Object.assign({on:false,ch:{},almanac:false,hours:false,art:'',theme:''},JSON.parse(d.v));exlMine();shT=+d.t;localStorage.setItem('exl_'+SH_KEY,JSON.stringify({v:shareCfg,t:shT}))}catch(e){}cmRender();return}
+    if(ch.doc.id===SH_KEY){if(!d||!(+d.t>shT))return;try{shareCfg=Object.assign({on:false,ch:{},almanac:false,hours:false,art:'',theme:'',name:''},JSON.parse(d.v));exlMine();shT=+d.t;localStorage.setItem('exl_'+SH_KEY,JSON.stringify({v:shareCfg,t:shT}))}catch(e){}cmRender();return}
     if(ch.doc.id===HR_KEY){if(!d||!(+d.t>hrT))return;try{hrData=JSON.parse(d.v);hrT=+d.t;localStorage.setItem('exl_'+HR_KEY,JSON.stringify({v:hrData,t:hrT}))}catch(e){}if(shareCfg.hours)commonsSoon();return}
     if(ch.doc.id===CH_KEY){if(!d||!(+d.t>chT))return;try{chData=JSON.parse(d.v)||{};chT=+d.t;localStorage.setItem(CH_KEY,JSON.stringify({v:chData,t:chT}))}catch(e){}renderToc();if(!plate.hidden&&chEditing===null)renderCh();return}
     if(ch.doc.id!==AL_KEY||!d||!(+d.t>alT))return;
@@ -813,7 +818,7 @@ function renderCh(focusId){const name=chName,tk=chType(name),T=CH_TYPES[tk]||CH_
 /* the Commons: with each person's consent, the parts of their book they choose, readable by everyone signed in.
    What is shared is a copy kept at commons/<their id>; their own records stay private at data/users/<their id>. */
 const SHARE_ON=!!(window.exlAccount&&exlAccount.enabled);
-const SH_KEY='share_v1',HR_KEY='hours_v1';let shareCfg={on:false,ch:{},almanac:false,hours:false,art:'',theme:''},shT=0,hrData=null,hrT=0,myUid=null,myName='',privReady=false,cmDb=null,cmPeople={},cmSel='';
+const SH_KEY='share_v1',HR_KEY='hours_v1';let shareCfg={on:false,ch:{},almanac:false,hours:false,art:'',theme:'',name:''},shT=0,hrData=null,hrT=0,myUid=null,myName='',privReady=false,cmDb=null,cmPeople={},cmSel='';
 try{const r=JSON.parse(localStorage.getItem('exl_'+SH_KEY)||'null');if(r){shareCfg=Object.assign(shareCfg,r.v||{});shT=+r.t||0}}catch(e){}
 try{const r=JSON.parse(localStorage.getItem('exl_'+HR_KEY)||'null');if(r){hrData=r.v;hrT=+r.t||0}}catch(e){}
 function shSave(){shT=Date.now();try{localStorage.setItem('exl_'+SH_KEY,JSON.stringify({v:shareCfg,t:shT}))}catch(e){}if(alCol)alCol.doc(SH_KEY).set({v:JSON.stringify(shareCfg),t:shT}).catch(()=>{});commonsSoon(0)}
@@ -822,7 +827,7 @@ async function commonsPublish(){if(!cmDb||!myUid||!privReady)return;const ref=cm
   try{if(!shareCfg.on){if(cmPeople[myUid])await ref.delete();return}
     const chapters={},order=[];TOC.filter(o=>!o.href).forEach(({name})=>{if(!shareCfg.ch[name])return;order.push(name);
       chapters[name]=(chData[name]||[]).filter(e=>!e.priv).map(e=>{const c={...e};delete c.files;delete c.priv;return c})});
-    const doc={name:myName||'Someone',t:Date.now(),art:shareCfg.art||'',theme:shareCfg.theme||'',order,chapters:JSON.stringify(chapters),almanac:shareCfg.almanac?JSON.stringify(alData):'',hours:shareCfg.hours&&hrData?JSON.stringify(hrData):''};
+    const doc={name:myNm()||'Someone',t:Date.now(),art:shareCfg.art||'',theme:shareCfg.theme||'',order,chapters:JSON.stringify(chapters),almanac:shareCfg.almanac?JSON.stringify(alData):'',hours:shareCfg.hours&&hrData?JSON.stringify(hrData):''};
     await ref.set(doc)}catch(e){console.warn('commons',e)}}
 /* the settings: one consent, then each part */
 const cmEl=document.getElementById('commonsPage');
@@ -840,9 +845,14 @@ const hm=m=>{m=Math.round(+m||0);return Math.floor(m/60)+'h '+pad2(m%60)+'m'};
 const SP_C=['#5a1f1c','#233528','#1f2a3a','#3b2a1e','#2b2523','#4a3320','#2e2433','#1d2c2a'],ARTS=[['lily-drawing.webp','A lily stem drawn in white line on black'],['lilies.webp','Water lilies on still water, a painting by Monet'],['cypress.webp','A cypress tree against the sea and hills'],['cyanotype.webp','White grasses printed on deep blue, a cyanotype'],['almond.jpg','Almond blossom against a blue sky, a painting by Van Gogh'],['dust-motes.jpg','Sunlight falling through a window into an empty room, a painting by Hammershøi'],['moonrise.jpg','Three figures on a rock watching the moon rise over the sea, a painting by Friedrich'],['turf.jpg','A clump of meadow grasses and dandelions, a watercolour by Dürer'],['nocturne.jpg','Fireworks falling through the night, a painting by Whistler'],['plum.jpg','A plum tree in blossom at Kameido, a woodblock print by Hiroshige'],['birch.jpg','Birch trunks on a forest floor of leaves, a painting by Klimt'],['red-fuji.jpg','Mount Fuji red in the morning under a mackerel sky, a woodblock print by Hokusai']];
 /* my own look: the chosen colours on every page, the chosen picture on my title page */
 const exlT=k=>window.exlTheme?exlTheme(k||'burgundy'):null;
-function exlMine(){if(!SHARE_ON)return;exlT(shareCfg.theme);const a=ARTS.find(x=>x[0]===shareCfg.art),im=document.querySelector('#cover .title .frame img');
+const myNm=()=>(shareCfg.name||'').trim()||myName;
+function exlMine(){if(!SHARE_ON)return;exlT(shareCfg.theme);{const o=document.querySelector('#cover .owner'),n=myNm();if(o&&myUid&&n)o.textContent=n}const a=ARTS.find(x=>x[0]===shareCfg.art),im=document.querySelector('#cover .title .frame img');
   if(im){if(a){im.src='art/'+a[0];im.alt=a[1]}else{im.src='art/lily-drawing.webp';im.alt='A lily stem drawn in white line on black'}}}
 function cmLook(box){box.replaceChildren();
+  const nl=document.createElement('label');nl.className='cm-namef';const ns=document.createElement('span');ns.textContent='Name on your book';const ni=document.createElement('input');ni.type='text';ni.maxLength=24;ni.autocomplete='nickname';ni.value=myNm();ni.placeholder=myName||'Your name';
+  let nt=0;const putName=()=>{const v=ni.value.trim();shareCfg.name=v&&v!==myName?v:'';shSave();exlMine();const o=document.querySelector('.cm-cover .owner');if(o)o.textContent=myNm()};
+  ni.addEventListener('input',()=>{clearTimeout(nt);nt=setTimeout(putName,600)});ni.addEventListener('change',()=>{clearTimeout(nt);putName()});
+  const nh=document.createElement('span');nh.className='cm-hint';nh.textContent='Shown on your title page and in Omnium. Leave it empty to use your Google name.';nl.append(ns,ni,nh);box.append(nl);
   const h1=document.createElement('p');h1.className='cm-hint';h1.textContent='Your picture hangs in Omnium and on your own title page.';box.append(h1);
   const g=document.createElement('div');g.className='cm-pics';g.setAttribute('role','radiogroup');g.setAttribute('aria-label','Picture');const cur=cmArt(myUid)[0];
   ARTS.forEach(([f,alt])=>{const l=document.createElement('label');l.className='cm-pic';const i=document.createElement('input');i.type='radio';i.name='cmPic';i.value=f;i.checked=f===cur;
@@ -866,7 +876,7 @@ function cmShelf(){const box=document.getElementById('cmShelves');box.replaceChi
   slots.forEach(([uid,p],k)=>{const fig=document.createElement('div');fig.className='cm-work';fig.setAttribute('role','listitem');fig.style.setProperty('--k',k);{const th=(window.EXL_THEMES||{})[(uid===myUid?shareCfg.theme:p&&p.theme)||'burgundy'];if(th){fig.style.setProperty('--accent-hi',th.hi);fig.style.setProperty('--ribbon',th.ribbon)}}
     const b=document.createElement('button');b.type='button';const fr=document.createElement('figure');fr.className='frame';const lab=document.createElement('div');lab.className='cm-label';
     if(!p){fig.classList.add('ghost');const bl=document.createElement('span');bl.className='blank';bl.textContent='Hang your book here';fr.append(bl);
-      lab.innerHTML='<span class="num">+</span><span class="nm"></span><span class="pt">Choose what others may see</span>';lab.querySelector('.nm').textContent=myName||'You';b.setAttribute('aria-label','Hang your book in Omnium')}
+      lab.innerHTML='<span class="num">+</span><span class="nm"></span><span class="pt">Choose what others may see</span>';lab.querySelector('.nm').textContent=myNm()||'You';b.setAttribute('aria-label','Hang your book in Omnium')}
     else{const art=cmArt(uid),img=document.createElement('img');img.src='art/'+art[0];img.alt='';img.width=506;img.height=906;img.loading='lazy';fr.append(img);
       if(uid===myUid){const rb=document.createElement('div');rb.className='ribbon';rb.setAttribute('aria-hidden','true');fr.prepend(rb)}
       const parts=cmParts(p);lab.innerHTML='<span class="num"></span><span class="nm"></span><span class="pt"></span>';lab.querySelector('.num').textContent=roman(k+1);
@@ -884,19 +894,19 @@ function cmLeaves(items,tk){const ul=document.createElement('ol');ul.className='
     const hh=document.createElement('h5');hh.textContent=hd;const m=document.createElement('p');m.className='ch-meta';m.textContent=(tk==='curricular'&&e.subject?e.subject+' · ':'')+(tk==='extracurricular'&&e.kind?e.kind+' · ':'')+(tk==='readinglog'&&e.status?e.status+' · ':'')+mt;m.hidden=!m.textContent;
     const b=document.createElement('p');b.className='ch-body';b.textContent=e.body||'';b.hidden=!e.body;li.append(hh,m,b);if(e.links&&e.links.length)li.append(chLinkView(e.links));ul.append(li)});return ul}
 let cmShareOpen=false,cmLoaded=false,cmLookOpen=false;
-function cmBook(uid,partKey){const v=document.getElementById('cmBook'),mine=uid===myUid,shared=!!cmPeople[uid],p=cmPeople[uid]||(mine?{name:myName,t:0,order:[]}:null);v.replaceChildren();
+function cmBook(uid,partKey){const v=document.getElementById('cmBook'),mine=uid===myUid,shared=!!cmPeople[uid],p=cmPeople[uid]||(mine?{name:myNm(),t:0,order:[]}:null);v.replaceChildren();
   if(!p){const n=document.createElement('p');n.className='ch-empty';n.textContent='This book is no longer in Omnium.';v.append(n);return}
   const nm=p.name||'Someone',parts=cmParts(p),pi=parts.findIndex(x=>x.key===partKey);
   if(pi<0){/* its title page, set like the owner's own */
     const art=cmArt(uid),w=document.createElement('div');w.className='cm-cover';
     w.innerHTML='<figure class="frame"><div class="ribbon" aria-hidden="true"></div><img width="506" height="906"></figure><div class="page"><p class="over"></p><h1>Ex Libris</h1><p class="owner"></p><div class="rule" aria-hidden="true"><i></i></div><nav><h2 class="toc-h">Index</h2><ol class="toc"></ol></nav><p class="note"></p></div>';
-    w.querySelector('.over').textContent=mine?'Your book':'From Omnium';if(!mine)w.querySelector('.ribbon').remove();const img=w.querySelector('img');img.src='art/'+art[0];img.alt=art[1];w.querySelector('.owner').textContent=nm;w.querySelector('nav').setAttribute('aria-label',nm+'’s index');
+    w.querySelector('.over').textContent=mine?'Your book':'From Omnium';if(!mine)w.querySelector('.ribbon').remove();const img=w.querySelector('img');img.src='art/'+art[0];img.alt=art[1];w.querySelector('.owner').textContent=mine?myNm():nm;w.querySelector('nav').setAttribute('aria-label',nm+'’s index');
     const ol=w.querySelector('.toc');parts.forEach((x,i)=>{const li=document.createElement('li'),a=document.createElement('a');a.className='it';a.href='#omnium/'+encodeURIComponent(uid)+'/'+encodeURIComponent(x.key);
       a.innerHTML='<span class="num"></span><span class="nm"></span><span class="dots" aria-hidden="true"></span><span class="pg"></span>';a.querySelector('.num').textContent=roman(i+1);a.querySelector('.nm').textContent=x.name;
       a.querySelector('.pg').textContent=x.al||x.hr?'·':x.count||'—';if(!x.al&&!x.hr&&!x.count)a.dataset.empty='';li.append(a);ol.append(li)});
     if(!parts.length){const e=document.createElement('li');e.className='ch-empty';e.textContent='Nothing shared yet.';ol.append(e)}
     w.querySelector('.note').textContent=shared?'Last written '+fDay(isoOf(new Date(p.t||Date.now()))):'Not in Omnium yet.';
-    if(mine){const lk=document.createElement('details');lk.className='cm-share';lk.open=cmLookOpen;lk.innerHTML='<summary>Picture and colours</summary><div class="cm-look"></div>';lk.addEventListener('toggle',()=>{cmLookOpen=lk.open});w.querySelector('.page').append(lk);cmLook(lk.querySelector('.cm-look'))}
+    if(mine){const lk=document.createElement('details');lk.className='cm-share';lk.open=cmLookOpen;lk.innerHTML='<summary>Name, picture and colours</summary><div class="cm-look"></div>';lk.addEventListener('toggle',()=>{cmLookOpen=lk.open});w.querySelector('.page').append(lk);cmLook(lk.querySelector('.cm-look'))}
     if(mine){if(!shared)w.querySelector('nav').hidden=true;const d=document.createElement('details');d.className='cm-share';d.open=!shared||cmShareOpen;
       d.innerHTML='<summary>What Omnium sees</summary><div id="cmMine"></div>';d.addEventListener('toggle',()=>{cmShareOpen=d.open});w.querySelector('.page').append(d)}
     v.append(w);if(mine)cmSettings();return}
@@ -920,7 +930,7 @@ let cmPartKey='';
 function cmRender(){if(!cmEl||cmEl.hidden){exlT(shareCfg.theme);return}const signed=!!myUid,open=signed&&!!cmSel;exlT(open&&cmSel!==myUid&&cmPeople[cmSel]?cmPeople[cmSel].theme:shareCfg.theme);cmEl.classList.toggle('reading',open);
   document.getElementById('cmOut').hidden=signed;document.getElementById('cmHall').hidden=open;document.getElementById('cmBook').hidden=!open;if(open)cmBook(cmSel,cmPartKey);else cmShelf()}
 async function commonsInit(){if(!SHARE_ON)return;exlMine();document.getElementById('navCommons').hidden=false;
-  try{const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!u)return cmRender();myUid=await u.id();myName=u.name?await u.name():'';cmDb=db;
+  try{const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!u)return cmRender();myUid=await u.id();myName=u.name?await u.name():'';cmDb=db;exlMine();
     db.collection('commons').onSnapshot(snap=>{if(!snap.metadata.fromCache)cmLoaded=true;snap.docChanges().forEach(ch=>{if(ch.type==='removed')delete cmPeople[ch.doc.id];else cmPeople[ch.doc.id]=ch.doc.data()});
       const ae=document.activeElement;if(!(ae&&cmEl.contains(ae)&&ae.type==='checkbox'))cmRender()},()=>{});
     cmRender()}catch(e){console.warn(e)}}
