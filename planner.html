@@ -1364,13 +1364,13 @@
   function fmtDate(ds){ if(!ds) return ""; const p=ds.split("-"); return p[0]+"."+p[1]+"."+p[2]+" ("+DOW_EN[new Date(ds+"T00:00:00").getDay()]+")"; }
   const DEFAULT_CATS=[
     {name:"HAFS", color:"#66709a", nobg:true},
-    {name:"KL", color:"#e0c890", nobg:true},
-    {name:"ENG", color:"#d49a92", nobg:true},
-    {name:"BIO1", color:"#a8c4a0", nobg:true},
+    {name:"KL", color:"#d6d39e", nobg:true},
+    {name:"ENG", color:"#c69aaa", nobg:true},
+    {name:"BIO1", color:"#9cc4b6", nobg:true},
     {name:"ALG", color:"#9aa3cc", nobg:true},
     {name:"CAL1", color:"#9a88bd", nobg:true},
     {name:"PHY1", color:"#93b4cf", nobg:true},
-    {name:"CHE1", color:"#d3a988", nobg:true},
+    {name:"CHE1", color:"#c3a7a6", nobg:true},
     {name:"ETC", color:"#a3a9b2", nobg:true},
   ];
 
@@ -1385,6 +1385,8 @@
       if(!lsGet("planner_v2_recolor3")){ const T={hafs:["#34406e","#66709a"],kl:["#e6d28e","#e0c890"],cal1:["#8b78b4","#9a88bd"]}; recolorBy(c=>{ const t=T[(c.name||"").trim().toLowerCase()]; return t&&(c.color||"").toLowerCase()===t[0]?t[1]:""; }); lsSet("planner_v2_recolor3","1"); }
       // 마지막으로 한 번: 이름이 같은 과목은 지금 기본 색과 똑같이 맞춘다
       if(!lsGet("planner_v2_recolor4")){ const want={}; DEFAULT_CATS.forEach(c=>{ want[c.name.toLowerCase()]=c.color; }); recolorBy(c=>want[(c.name||"").trim().toLowerCase()]); lsSet("planner_v2_recolor4","1"); lsSet("planner_v2_recolor2","1"); }
+      // 차갑게: 이름이 같은 과목을 지금 기본 색으로 한 번 더 맞춘다
+      if(!lsGet("planner_v2_recolor5")){ const want={}; DEFAULT_CATS.forEach(c=>{ want[c.name.toLowerCase()]=c.color; }); recolorBy(c=>want[(c.name||"").trim().toLowerCase()]); lsSet("planner_v2_recolor5","1"); }
       if(!lsGet("planner_v2_recolor2")){ recolorBy(c=>(c.name||"").trim().toLowerCase()==="etc"&&(c.color||"").toLowerCase()==="#aaa59c"?"#a3a9b2":""); lsSet("planner_v2_recolor2","1"); }
     }catch(e){}
   }
