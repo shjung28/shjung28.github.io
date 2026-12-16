@@ -1570,12 +1570,13 @@
     ["pointerdown","mousedown","click"].forEach(ev=>fDayoffTime.addEventListener(ev,e=>e.stopPropagation()));
     fDayoffTime.oninput=()=>{ state.dayoffTime=fDayoffTime.value; }; fDayoffTime.onchange=saveThis;
     let state=blankState(); let date=todayStr(); let dragFrom=null;
+    let loaded=false; // 아직 어떤 날도 불러오지 않은 빈 페이지는 저장하지 않음(시작할 때 오늘 기록을 빈 칸으로 덮던 문제)
     let pStart=DEF_START, pRows=DEF_ROWS, pHours=genHours(pStart,pRows), pTotalMin=pHours.length*60;
     function setPStart(s){ s=((s%24)+24)%24; if(s===pStart) return; pStart=s; state.ttStart=s; saveThis(); pHours=genHours(pStart,pRows); pTotalMin=pHours.length*60; renderTable(); renderDots(); ttDots.classList.add("show"); }
     function setPRows(n){ n=Math.max(6,Math.min(30,n)); if(n===pRows) return; pRows=n; state.ttRows=n; saveThis(); pHours=genHours(pStart,pRows); pTotalMin=pHours.length*60; renderTable(); renderDots(); ttDots.classList.add("show"); }
     let dragging=false, dragStartMin=null, snapshot=null, lineSnapshot=null, lineRow=null, lineStartMin=0, lineTrackEl=null, lineDragged=false;
 
-    function saveThis(){ lsSet(LS_PREFIX+date, encodeState(state)); flashSaved(); }
+    function saveThis(){ if(!loaded) return; lsSet(LS_PREFIX+date, encodeState(state)); flashSaved(); }
 
     function renderDots(){
       ttDots.innerHTML="";
@@ -1792,7 +1793,7 @@
     ttToggle.onclick=()=>ttDots.classList.toggle("show");
 
     function loadInto(d){
-      date=d; state=loadState(d); normLines();
+      date=d; state=loadState(d); loaded=true; normLines();
       { const need=slotCount(d); while(state.tasks.length<need) state.tasks.push({cat:"",name:"",done:0}); el.classList.toggle("nomemo", d>=NOMEMO_FROM); }
       pStart=(state.ttStart!=null)?state.ttStart:DEF_START;
       pRows=(state.ttRows!=null)?state.ttRows:DEF_ROWS;
@@ -1841,7 +1842,9 @@
       return;
     }
     const Lp=planners[0].el, Rp=planners[1].el;
-    const r0=spread.getBoundingClientRect(), rL=Lp.getBoundingClientRect(), rR=Rp.getBoundingClientRect();
+    // 페이지 전체 zoom(GitHub 판 90%)이 있으면 화면 좌표를 CSS 좌표로 바꿔야 넘기는 종이가 제 크기·제자리에 그려진다
+    const Z=parseFloat(getComputedStyle(document.documentElement).zoom)||1, box=el=>{const b=el.getBoundingClientRect();return {left:b.left/Z,top:b.top/Z,width:b.width/Z,height:b.height/Z}};
+    const r0=box(spread), rL=box(Lp), rR=box(Rp);
     const fwd=dir>0;
     // 넘기기 전 모습
     const oldTurnSrc = fwd ? snapPage(Rp,"right",r0,rR) : snapPage(Lp,"left",r0,rL);
@@ -2178,7 +2181,8 @@
   function riffle(){
     if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if(getComputedStyle(spread).flexDirection==="column") return;
-    const r0=spread.getBoundingClientRect(), r=planners[1].el.getBoundingClientRect();
+    const Z=parseFloat(getComputedStyle(document.documentElement).zoom)||1, bx=el=>{const q=el.getBoundingClientRect();return {left:q.left/Z,top:q.top/Z,width:q.width/Z,height:q.height/Z}};
+    const r0=bx(spread), r=bx(planners[1].el);
     const box=document.createElement("div"); box.className="riffle";
     box.style.cssText="left:"+(r.left-r0.left)+"px; top:"+(r.top-r0.top)+"px; width:"+r.width+"px; height:"+r.height+"px;";
     for(let i=0;i<8;i++){ const l=document.createElement("div"); l.className="rl"; l.style.animationDelay=(i*70)+"ms"; box.appendChild(l); }
