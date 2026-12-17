@@ -355,28 +355,30 @@ body,body *{font-variant-numeric:lining-nums}
   .td-list{max-height:none}
 }
 
-/* 투두: 둥근 고딕(Pretendard)으로 또렷하고 귀엽게, 화면은 한 단계 크게 */
-.todopage{--cute:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;font-family:var(--cute);letter-spacing:-.01em}
+/* 투두: 원래 글씨체(Cormorant + Ex KR) 그대로, 화면과 목록만 한 단계 크게 */
+.todopage{--cute:var(--lat)}
 @media(min-width:821px){.todopage{zoom:1.16;max-width:1000px}}
-.todopage .td-month{font:800 32px/1 var(--cute);letter-spacing:-.03em;margin:0 6px}
+.todopage .td-month{font:500 36px/1 var(--cute);letter-spacing:.01em;margin:0 6px}
+.todopage .td-dot{color:#9aa0a8}
 .todopage .td-mo{margin-left:1px}
 .todopage .td-nav{border:0;border-radius:50%;width:34px;height:34px;color:#6b717a}
 .todopage .td-nav:hover{background:rgba(40,48,60,.07);color:#1f2226}
-.todopage .td-sum{font:600 15px/1 var(--cute);color:#6b717a}
-.todopage .td-back{font:500 14px/1 var(--cute)}
-.todopage .td-dow span{font:600 12px/1 var(--cute);letter-spacing:0;color:#8d939b}
-.todopage .td-num{font:600 14px/1 var(--cute);padding:4px 0 3px;min-width:26px}
-.todopage .td-mark{font:700 13px/1 var(--cute);border-radius:9px}
-.todopage .td-date{font:800 28px/1 var(--cute);letter-spacing:-.02em}
-.todopage .td-date span{font:600 16px/1 var(--cute);letter-spacing:0;color:#8d939b;margin-left:6px;vertical-align:2px}
-.todopage .td-open{white-space:nowrap;font:600 14px/1 var(--cute);border:0;color:#6b717a;padding:8px 12px;border-radius:999px;background:rgba(40,48,60,.05)}
+.todopage .td-sum{font:italic 400 17px/1 var(--cute);color:#6b717a}
+.todopage .td-back{font:400 14px/1 var(--cute)}
+.todopage .td-dow span{font:600 11px/1 var(--cute);letter-spacing:0;color:#8d939b}
+.todopage .td-num{font:500 15px/1 var(--cute);padding:4px 0 3px;min-width:26px}
+.todopage .td-mark{font:600 14px/1 var(--cute);border-radius:9px}
+.todopage .td-date{font:500 30px/1 var(--cute);letter-spacing:0}
+.todopage .td-date span{font:600 15px/1 var(--cute);letter-spacing:0;color:#8d939b;margin-left:6px;vertical-align:2px}
+.todopage .td-open{white-space:nowrap;font:400 15px/1 var(--cute);border:0;color:#6b717a;padding:8px 12px;border-radius:999px;background:rgba(40,48,60,.05)}
 .todopage .td-open:hover{background:rgba(40,48,60,.1);color:#1f2226}
 .todopage .td-group{padding:14px 0 4px}
-.todopage .td-tag{font:800 15px/1 var(--cute);letter-spacing:0;padding:6px 10px 5px}
+.todopage .td-tag{font:700 15px/1 var(--cute);letter-spacing:0;padding:6px 10px 5px}
 .todopage .td-add{width:28px;height:28px}
 .todopage .td-add svg{width:17px;height:17px}
 .todopage .td-item{gap:12px;padding:7px 0 7px 6px}
 .todopage .td-check{width:22px;height:22px;border-radius:6px}
 .todopage .td-check svg{width:15px;height:15px}
-.todopage .td-name{font:500 17px/1.5 var(--cute)}
+.todopage .td-name{font:400 17px/1.5 var(--cute)}
 .todopage .td-list{max-height:600px}
+.todopage .td-month,.todopage .td-num,.todopage .td-mark,.todopage .td-date,.todopage .td-sum,.todopage .td-name,.todopage .td-tag{font-variant-numeric:lining-nums tabular-nums}

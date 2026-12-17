@@ -7,7 +7,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="kr-font.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="kr-font.css">
 <style>
 
 
@@ -2758,7 +2758,7 @@
   function hideTodo(){ const v=document.getElementById("todoView"); if(v.style.display==="none") return; v.style.display="none"; spread.style.display="flex"; }
   function renderTodo(){
     const y=tdAnchor.getFullYear(), mo=tdAnchor.getMonth();
-    document.getElementById("tdMonth").innerHTML=y+'<span class="td-mo">년</span> '+(mo+1)+'<span class="td-mo">월</span>';
+    document.getElementById("tdMonth").innerHTML=y+'<span class="td-dot">.</span>'+String(mo+1).padStart(2,"0");
     const grid=document.getElementById("tdGrid"); grid.innerHTML="";
     const first=new Date(y,mo,1), lead=(first.getDay()+6)%7, dim=new Date(y,mo+1,0).getDate(), t=todayStr();
     let mN=0, mOk=0;
