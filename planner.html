@@ -136,13 +136,13 @@
   .tt-toggle[aria-expanded="true"] svg{transform:rotate(180deg);}
   .exporting .tt-toggle, .exp-live .tt-toggle{visibility:hidden;}
   .dot.ex{background-image:repeating-linear-gradient(135deg, rgba(255,255,255,.7) 0 1.5px, transparent 1.5px 3.5px);}
-  .check:focus-visible, .cat-tag:focus-visible, .dot:focus-visible, .tt-toggle:focus-visible, .td-check:focus-visible{outline:1.5px solid #8f2b2b; outline-offset:2px;}
-  .tt-track.arming{background:rgba(143,43,43,.06);}
+  .check:focus-visible, .cat-tag:focus-visible, .dot:focus-visible, .tt-toggle:focus-visible, .td-check:focus-visible{outline:1.5px solid #1f2226; outline-offset:2px;}
+  .tt-track.arming{background:rgba(31,34,38,.06);}
   .mark-menu{position:absolute; z-index:200; min-width:132px; padding:5px; background:#f4f5f7; color:#1f2226; border:1px solid rgba(40,48,60,.18); border-radius:10px; box-shadow:0 12px 28px -10px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.12); font-family:inherit;}
   .mm-item{all:unset; box-sizing:border-box; width:100%; display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:6px; font-size:13.5px; cursor:pointer; color:#2b3038;}
   .mm-item:hover, .mm-item:focus-visible{background:rgba(40,48,60,.07);}
-  .mm-item.on{color:#8f2b2b; font-weight:600;}
-  .mm-ic{width:16px; height:16px; display:grid; place-items:center; color:#8f2b2b;}
+  .mm-item.on{color:#1f2226; font-weight:600;}
+  .mm-ic{width:16px; height:16px; display:grid; place-items:center; color:#1f2226;}
   .mm-ic svg{width:13px; height:13px;}
   .tt-toggle:hover{color:#9a958c;}
   .tt-dots{display:none; flex-wrap:wrap; gap:6px; align-items:center; padding:2px 0 8px;}
@@ -2736,7 +2736,12 @@
   const TD_DOW=["SUN","MON","TUE","WED","THU","FRI","SAT"];
   function tdState(ds){ const st=loadState(ds); const need=slotCount(ds); while(st.tasks.length<need) st.tasks.push({cat:"",name:"",done:0}); return st; }
   function tdCount(ds){ const raw=lsGet(LS_PREFIX+ds); if(!raw) return {n:0,ok:0}; let st; try{ st=decodeState(raw); }catch(e){ return {n:0,ok:0}; }
-    const ts=(st.tasks||[]).filter(t=>t && t.name && String(t.name).trim()); return {n:ts.length, ok:ts.filter(t=>t.done===1).length}; }
+    const ts=(st.tasks||[]).filter(t=>t && t.name && String(t.name).trim()); const okT=ts.filter(t=>t.done===1), cols=[];
+    okT.forEach(t=>{ const c=cats.find(x=>x.name===t.cat), col=(c&&c.color)||"#a3a9b2"; if(cols.indexOf(col)===-1) cols.push(col); });
+    return {n:ts.length, ok:okT.length, cols}; }
+  // 그날 끝낸 과목 색을 섞은 배경: 한 색이면 그 색, 여러 색이면 원을 돌며 섞이는 conic 그라데이션
+  function tdBlend(cols){ if(!cols||!cols.length) return ""; if(cols.length===1) return "linear-gradient(135deg,"+cols[0]+","+cols[0]+")";
+    return "conic-gradient(from 30deg,"+cols.concat([cols[0]]).join(",")+")"; }
   function tdWrite(ds,st){ lsSet(LS_PREFIX+ds, encodeState(st)); flashSaved(); planners.forEach(p=>{ if(p.getDate()===ds) p.load(ds); }); }
   function showTodo(){
     planners.forEach(p=>p.save()); monthPlanners.forEach(p=>p.save());
@@ -2759,6 +2764,7 @@
       b.setAttribute("aria-label", (mo+1)+"월 "+dd+"일, "+(c.n? "할 일 "+c.n+"개 중 "+c.ok+"개 끝냄" : "할 일 없음"));
       b.setAttribute("aria-pressed", ds===tdSel?"true":"false");
       const mk=document.createElement("span"); mk.className="td-mark td-"+state;
+      if(c.ok) mk.style.setProperty("--mix", tdBlend(c.cols));
       if(state==="some"){ mk.style.setProperty("--fill", Math.round(c.ok/c.n*100)+"%"); mk.textContent=left; }
       else if(state==="all") mk.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5,12.5 10,17.5 19,7"/></svg>';
       const n=document.createElement("span"); n.className="td-num"; n.textContent=dd;
@@ -2781,7 +2787,7 @@
       const g=document.createElement("div"); g.className="td-group";
       const hd=document.createElement("div"); hd.className="td-ghead";
       const tag=document.createElement("span"); tag.className="td-tag"+(cat&&cat.nobg?" nobg":"");
-      if(cat){ const col=tagColors(cat); tag.style.background=col.bg; tag.style.color=col.fg; if(cat.nobg) tag.style.boxShadow="inset 0 0 0 1px "+col.fg+"55"; }
+      if(cat){ const col=tagColors(cat); tag.style.background=col.bg; tag.style.color=col.fg; }
       tag.textContent=cn||"기타";
       const add=document.createElement("button"); add.type="button"; add.className="td-add"; add.setAttribute("aria-label",(cn||"기타")+"에 할 일 추가");
       add.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
