@@ -2740,8 +2740,11 @@
     okT.forEach(t=>{ const c=cats.find(x=>x.name===t.cat), col=(c&&c.color)||"#a3a9b2"; if(cols.indexOf(col)===-1) cols.push(col); });
     return {n:ts.length, ok:okT.length, cols}; }
   // 그날 끝낸 과목 색을 섞은 배경: 한 색이면 그 색, 여러 색이면 원을 돌며 섞이는 conic 그라데이션
-  function tdBlend(cols){ if(!cols||!cols.length) return ""; if(cols.length===1) return "linear-gradient(135deg,"+cols[0]+","+cols[0]+")";
-    return "conic-gradient(from 30deg,"+cols.concat([cols[0]]).join(",")+")"; }
+  // 색마다 원 둘레의 한 점에서 퍼지는 부드러운 빛으로 겹쳐, 가운데 이음선 없이 섞이게
+  function tdBlend(cols){ if(!cols||!cols.length) return ""; if(cols.length===1) return "linear-gradient(160deg,"+cols[0]+","+cols[0]+")";
+    const n=cols.length, layers=cols.map((c,i)=>{ const a=(i/n)*2*Math.PI-Math.PI*3/4, x=Math.round(50+42*Math.cos(a)), y=Math.round(50+42*Math.sin(a));
+      return "radial-gradient(circle at "+x+"% "+y+"%,"+c+" 0%,transparent "+(n>2?78:95)+"%)"; });
+    return layers.concat(["linear-gradient(135deg,"+cols[0]+","+cols[n-1]+")"]).join(","); }
   function tdWrite(ds,st){ lsSet(LS_PREFIX+ds, encodeState(st)); flashSaved(); planners.forEach(p=>{ if(p.getDate()===ds) p.load(ds); }); }
   function showTodo(){
     planners.forEach(p=>p.save()); monthPlanners.forEach(p=>p.save());
