@@ -377,8 +377,10 @@ body,body *{font-variant-numeric:lining-nums}
 .todopage .td-add{width:28px;height:28px}
 .todopage .td-add svg{width:17px;height:17px}
 .todopage .td-item{gap:12px;padding:7px 0 7px 6px}
-.todopage .td-check{width:22px;height:22px;border-radius:6px}
+.todopage .td-check{width:20px;height:20px;border-radius:3px;border-color:rgba(40,48,60,.32)}
 .todopage .td-check svg{width:15px;height:15px}
-.todopage .td-name{font:400 17px/1.5 var(--cute)}
+.todopage .td-name{font:400 17px/1.5 "Ex Num","Cormorant Garamond","Ex KR",serif}
 .todopage .td-list{max-height:600px}
-.todopage .td-month,.todopage .td-num,.todopage .td-mark,.todopage .td-date,.todopage .td-sum,.todopage .td-name,.todopage .td-tag{font-variant-numeric:lining-nums tabular-nums}
+.todopage .td-month,.todopage .td-num,.todopage .td-mark,.todopage .td-date,.todopage .td-sum,.todopage .td-tag{font-variant-numeric:lining-nums tabular-nums}
+.todopage .td-ghead{gap:2px}
+.todopage .td-item{padding-left:8px}

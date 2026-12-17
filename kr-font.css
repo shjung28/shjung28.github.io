@@ -1715,3 +1715,13 @@
   src: url(https://fonts.gstatic.com/s/gowunbatang/v12/ijwNs5nhRMIjYsdSgcMa3wRZ4J7qxcEwBCum3g.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+/* 할 일 글씨용: 숫자·물결·붙임표만 한글(고운바탕)과 같은 모양으로 */
+@font-face {
+  font-family: 'Ex Num';
+  size-adjust: 84%;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/gowunbatang/v12/ijwSs5nhRMIjYsdSgcMa3wRRW7v_6OM9Lg.woff2) format('woff2');
+  unicode-range: U+0030-0039, U+007E, U+002D;
+}
