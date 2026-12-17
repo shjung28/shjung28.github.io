@@ -7,7 +7,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="kr-font.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="kr-font.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 
 
@@ -1076,7 +1076,7 @@
     <div class="td-body">
       <div class="td-cal"><div class="td-dow" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div><div class="td-grid" id="tdGrid" role="grid"></div></div>
       <div class="td-day">
-        <div class="td-dayhead"><h3 class="td-date" id="tdDate"></h3><button type="button" class="td-open" id="tdOpen">이 날 펼치기</button></div>
+        <div class="td-dayhead"><h3 class="td-date" id="tdDate"></h3><button type="button" class="td-open" id="tdOpen">이 날 펼치기 →</button></div>
         <div class="td-list" id="tdList"></div>
       </div>
     </div>
@@ -1510,6 +1510,9 @@
     2:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><polygon points="12,4 20.5,19.5 3.5,19.5"/></svg>',
     3:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>'
   };
+  // 한글 입력 중(조합 중) Enter: 마지막 글자가 들어간 뒤에 처리해야 글자가 다음 칸으로 튀지 않음
+  function afterIME(e,fn){ if(e.isComposing||e.keyCode===229){ const t=e.target; let ran=false; const go=()=>{ if(ran) return; ran=true; setTimeout(fn,0); };
+      t.addEventListener("compositionend",go,{once:true}); setTimeout(go,120); } else fn(); }
   function applyMark(el,d){ el.innerHTML = d ? (MARK_SVG[d]||"") : ""; }
   // 키보드로도 누를 수 있게 (Enter / Space)
   function keyActivate(el,label,pressed){ el.tabIndex=0; el.setAttribute("role","button"); if(label) el.setAttribute("aria-label",label); if(pressed!=null) el.setAttribute("aria-pressed",pressed?"true":"false");
@@ -1723,7 +1726,7 @@
         lab.oninput=()=>{ if(!state.labels) state.labels={}; state.labels[r]=lab.value; };
         lab.addEventListener("blur",()=>{ lab.classList.remove("editing"); saveThis(); });
         lab.addEventListener("keydown",e=>{
-          if(e.key==="Enter"){ e.preventDefault(); lab.blur(); return; }
+          if(e.key==="Enter"){ e.preventDefault(); afterIME(e,()=>lab.blur()); return; }
           if(e.key==="Tab"){ e.preventDefault(); if(!state.labelSize) state.labelSize={}; state.labelSize[r]=lab.classList.contains("on-line")?"big":"small"; renderRowLines(); saveThis(); return; }
           // 비어있는 상태에서 백스페이스 한 번 -> 커서를 앞(왼쪽)으로, 그 상태를 저장(유지)
           if(e.key==="Backspace" && lab.value==="" && lab.style.textAlign!=="left"){ e.preventDefault(); lab.style.textAlign="left"; if(!state.labelAlign) state.labelAlign={}; state.labelAlign[r]="left"; saveThis(); }
@@ -1879,7 +1882,7 @@
         renderTasks(); saveThis();
       };
       ci.addEventListener("blur",commit);
-      ci.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); ci.blur(); } else if(e.key==="Escape"){ done=true; renderTasks(); } });
+      ci.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); afterIME(e,()=>ci.blur()); } else if(e.key==="Escape"){ done=true; renderTasks(); } });
     }
 
     fDate.onchange=()=>{ saveThis(); loadInto(fDate.value); };
@@ -2733,7 +2736,7 @@
 
   // ---- 투두: 한 달 달력에 날마다 할 일을 얼마나 끝냈는지 + 고른 날의 과목별 할 일 ----
   let tdAnchor=null, tdSel=null;
-  const TD_DOW=["SUN","MON","TUE","WED","THU","FRI","SAT"];
+  const TD_DOW=["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
   function tdState(ds){ const st=loadState(ds); const need=slotCount(ds); while(st.tasks.length<need) st.tasks.push({cat:"",name:"",done:0}); return st; }
   function tdCount(ds){ const raw=lsGet(LS_PREFIX+ds); if(!raw) return {n:0,ok:0}; let st; try{ st=decodeState(raw); }catch(e){ return {n:0,ok:0}; }
     const ts=(st.tasks||[]).filter(t=>t && t.name && String(t.name).trim()); const okT=ts.filter(t=>t.done===1), cols=[];
@@ -2755,7 +2758,7 @@
   function hideTodo(){ const v=document.getElementById("todoView"); if(v.style.display==="none") return; v.style.display="none"; spread.style.display="flex"; }
   function renderTodo(){
     const y=tdAnchor.getFullYear(), mo=tdAnchor.getMonth();
-    document.getElementById("tdMonth").innerHTML=y+'<span class="td-dot">.</span>'+String(mo+1).padStart(2,"0");
+    document.getElementById("tdMonth").innerHTML=y+'<span class="td-mo">년</span> '+(mo+1)+'<span class="td-mo">월</span>';
     const grid=document.getElementById("tdGrid"); grid.innerHTML="";
     const first=new Date(y,mo,1), lead=(first.getDay()+6)%7, dim=new Date(y,mo+1,0).getDate(), t=todayStr();
     let mN=0, mOk=0;
@@ -2802,7 +2805,7 @@
         const ck=document.createElement("span"); ck.className="td-check"; applyMark(ck,tk.done); ck.dataset.i=i;
         wireMark(ck, ()=>tk.done, v=>{ const s2=tdState(ds); if(!s2.tasks[i]) return; s2.tasks[i].done=v; tdWrite(ds,s2); renderTodo(); const again=document.querySelector('#tdList .td-check[data-i="'+i+'"]'); if(again) again.focus(); }, tk.name);
         const nm=document.createElement("input"); nm.className="td-name"; nm.value=tk.name; nm.setAttribute("aria-label","할 일");
-        nm.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); nm.blur(); } if(e.key==="Escape"){ nm.value=tk.name; nm.blur(); } };
+        nm.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); afterIME(e,()=>nm.blur()); } if(e.key==="Escape"){ nm.value=tk.name; nm.blur(); } };
         nm.onchange=()=>{ const s2=tdState(ds); if(!s2.tasks[i]) return; const v=nm.value.trim();
           if(v){ s2.tasks[i].name=v; } else { s2.tasks.splice(i,1); s2.tasks.push({cat:"",name:"",done:0}); }
           tdWrite(ds,s2); renderTodo(); };
@@ -2826,7 +2829,7 @@
           tdWrite(ds,s2); renderTodo();
           const again=[...document.querySelectorAll("#tdList .td-group")].find(x=>x.querySelector(".td-tag").textContent===(cn||"기타")); if(again) again.querySelector(".td-add").click();
         };
-        inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); commit(); } if(e.key==="Escape"){ doneAdd=true; li.remove(); } };
+        inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); afterIME(e,commit); } if(e.key==="Escape"){ doneAdd=true; li.remove(); } };
         inp.onblur=commit;
         li.append(ph,inp); ul.appendChild(li); inp.focus();
       };
@@ -2874,7 +2877,7 @@
   document.getElementById("evCancel").onclick=closeEv;
   document.getElementById("evDelete").onclick=deleteEv;
   document.getElementById("evModal").onclick=(e)=>{ if(e.target.id==="evModal") closeEv(); };
-  document.getElementById("evTitle").addEventListener("keydown",e=>{ if(e.key==="Enter") saveEv(); });
+  document.getElementById("evTitle").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); afterIME(e,saveEv); } });
 
   // ---- 중요 메모 (전역 고정 메모장) ----
   const MEMO_KEY="planner_v2_pinmemo", MEMO_OPEN_KEY="planner_v2_pinmemo_open";
@@ -2888,7 +2891,7 @@
   // Enter -> 다음 줄에 자동으로 불릿 추가 (빈 불릿 줄에서 Enter는 불릿 제거)
   memoBody.addEventListener("keydown",e=>{
     if(e.key!=="Enter"||e.shiftKey) return;
-    e.preventDefault();
+    e.preventDefault(); afterIME(e,()=>{
     const s=memoBody.selectionStart, val=memoBody.value;
     const lineStart=val.lastIndexOf("\n",s-1)+1;
     const curLine=val.slice(lineStart,s);
@@ -2903,7 +2906,7 @@
       memoBody.setSelectionRange(p,p);
     }
     lsSet(MEMO_KEY, memoBody.value);
-  });
+  }); });
   setMemoOpen(lsGet(MEMO_OPEN_KEY)==="1");
 
   // ---- export image (both pages) ----
