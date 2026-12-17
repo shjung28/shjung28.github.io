@@ -231,7 +231,8 @@ body,body *{font-variant-numeric:lining-nums}
 .page ::selection{background:rgba(143,43,43,.2)}
 .page .tt-div{background:rgba(40,48,60,.14)!important}
 .page .tt-track{border-top-color:rgba(40,48,60,.22)!important}
-.page .tt-hour,.page .tt-rowlbl,.page .tt-toggle{color:#8d939b!important}
+.page .tt-hour,.page .tt-rowlbl{color:#8d939b!important}
+.page .tt-toggle{color:#3d434b!important}
 .page .tt-label{color:#1f2226!important}
 .page .tt-rowbtn{background:#f0f2f4!important;border-color:rgba(40,48,60,.22)!important;color:#7d838c!important}
 .page .tt-dots{background:#f0f2f4!important;border-color:rgba(40,48,60,.22)!important}
@@ -293,3 +294,63 @@ body,body *{font-variant-numeric:lining-nums}
 .ce-allnobg{all:unset;cursor:pointer;font-size:12px;color:#a39e95;border-bottom:1px solid rgba(163,158,149,.4);padding-bottom:2px}
 .ce-allnobg:hover{color:#ebe5d9}
 .ce-tc-preview.nobg{border-color:rgba(255,255,255,.12)}
+
+/* ---------- 투두: a month of small marks, and the chosen day's list beneath the same paper ---------- */
+.todopage{max-width:1040px;margin:0 auto;background:#e9ebee;color:#1f2226;border:1px solid rgba(40,48,60,.22);border-radius:3px;
+  padding:30px 36px 34px;box-shadow:0 40px 60px -26px rgba(0,0,0,.85),0 14px 28px -12px rgba(0,0,0,.6);animation:pageIn .45s var(--ease,cubic-bezier(.2,.7,.2,1)) both}
+.todopage ::selection{background:rgba(143,43,43,.2)}
+.td-head{display:flex;align-items:center;gap:10px;padding-bottom:18px;border-bottom:1px solid rgba(40,48,60,.18)}
+.td-month{margin:0 6px;font:500 34px/1 var(--lat);letter-spacing:.01em;font-variant-numeric:lining-nums tabular-nums;color:#1f2226}
+.td-dot{color:#8f2b2b}
+.td-nav{all:unset;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;color:#5d636c;border:1px solid rgba(40,48,60,.2);border-radius:2px}
+.td-nav:hover{color:#1f2226;border-color:rgba(40,48,60,.45)}
+.td-sum{margin-left:auto;font:italic 400 16px/1 var(--lat);color:#6b717a;font-variant-numeric:lining-nums}
+.td-back{all:unset;cursor:pointer;font:400 13px/1 var(--lat);color:#6b717a;padding:8px 2px 8px 14px}
+.td-back:hover{color:#1f2226}
+.td-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:44px;padding-top:24px}
+.td-dow,.td-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.td-dow span{text-align:center;font:600 10px/1 var(--lat);letter-spacing:.2em;color:#8d939b;padding-bottom:12px}
+.td-dow span:last-child{color:#a0524b}
+.td-grid{row-gap:6px}
+.td-cell{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 0 9px;border-radius:2px}
+.td-cell:hover{background:rgba(40,48,60,.05)}
+.td-pad{cursor:default}
+.td-mark{width:26px;height:26px;box-sizing:border-box;border-radius:7px;display:grid;place-items:center;font:600 13px/1 var(--lat);font-variant-numeric:lining-nums;color:#3a3f47;transition:background-color .2s,border-color .2s}
+.td-none{border:1px dashed rgba(40,48,60,.22)}
+.td-some{border:1px solid rgba(40,48,60,.5);background:linear-gradient(to top,rgba(143,43,43,.2) var(--fill,0%),transparent var(--fill,0%))}
+.td-all{background:#8f2b2b;color:#f3ece6;border:1px solid #8f2b2b}
+.td-num{font:500 14px/1 var(--lat);font-variant-numeric:lining-nums tabular-nums;color:#4a5059;min-width:24px;padding:3px 0;text-align:center;border-radius:20px}
+.td-cell.is-today .td-num{color:#8f2b2b;font-weight:700}
+.td-cell.is-sel .td-num{background:#1f2226;color:#e9ebee}
+.td-cell:focus-visible{outline:1px solid #8f2b2b;outline-offset:1px}
+.td-day{border-left:1px solid rgba(40,48,60,.16);padding-left:40px;min-width:0}
+.td-dayhead{display:flex;align-items:baseline;gap:12px;padding-bottom:14px;border-bottom:1px solid rgba(40,48,60,.18)}
+.td-date{margin:0;font:500 26px/1 var(--lat);font-variant-numeric:lining-nums;color:#1f2226}
+.td-date span{font-size:11px;font-weight:600;letter-spacing:.22em;color:#8d939b;margin-left:4px;vertical-align:3px}
+.td-open{all:unset;cursor:pointer;margin-left:auto;font:italic 400 14px/1 var(--lat);color:#6b717a;border-bottom:1px solid rgba(40,48,60,.25);padding-bottom:2px}
+.td-open:hover{color:#8f2b2b;border-color:#8f2b2b}
+.td-list{max-height:520px;overflow:auto;padding-top:6px;scrollbar-width:thin;scrollbar-color:rgba(40,48,60,.25) transparent}
+.td-group{padding:10px 0 2px}
+.td-ghead{display:flex;align-items:center;gap:8px}
+.td-tag{font:700 12px/1 var(--lat);letter-spacing:.04em;padding:5px 9px 4px;border-radius:999px}
+.td-tag.nobg{padding-left:9px}
+.td-add{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;color:#8d939b;border-radius:50%}
+.td-add:hover{color:#1f2226;background:rgba(40,48,60,.07)}
+.td-items{list-style:none;margin:4px 0 0;padding:0}
+.td-item{display:flex;align-items:center;gap:10px;padding:5px 0 5px 4px}
+.td-check{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:18px;height:18px;border:1px solid rgba(40,48,60,.38);border-radius:2px;display:grid;place-items:center;color:#8f2b2b}
+.td-check svg{width:13px;height:13px}
+.td-check:hover{background:rgba(40,48,60,.05)}
+.td-new .td-check{border-style:dashed;cursor:default}
+.td-name{all:unset;flex:1;min-width:0;font-size:14px;line-height:1.5;color:#1f2226;caret-color:#8f2b2b}
+.td-name::placeholder{color:#9aa0a8}
+.td-item.done .td-name{color:#8d939b;text-decoration:line-through;text-decoration-color:rgba(143,43,43,.5)}
+.td-check:focus-visible,.td-add:focus-visible,.td-nav:focus-visible,.td-open:focus-visible,.td-back:focus-visible{outline:1px solid #8f2b2b;outline-offset:2px}
+@media(max-width:820px){
+  .todopage{padding:22px 16px 24px}
+  .td-body{grid-template-columns:1fr;gap:22px}
+  .td-day{border-left:0;padding-left:0}
+  .td-month{font-size:28px}
+  .td-sum{display:none}
+  .td-list{max-height:none}
+}
